@@ -1,22 +1,40 @@
 <div align="center">
-  <img src="./assets/logo.png" alt="Aether Logo" width="96" height="96" />
+  <img src="./assets/logo.png" alt="Aether Logo" width="104" height="104" />
   <h1>Aether</h1>
   <p><strong>面向 Antigravity Desktop 的原生动态壁纸引擎与 iOS 液态玻璃视觉套件</strong></p>
   <p>
-    零 <code>app.asar</code> 修改 · 零 Agent Token 开销 · Steam Wallpaper Engine 原生库 · WebWallGL 实时场景 · 浅/深色自适应液态玻璃 · 在线无感热更新
+    <a href="https://github.com/KR77726/aether/releases"><img src="https://img.shields.io/badge/release-v1.1.0-38bdf8?style=flat-square" alt="Release v1.1.0" /></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-818cf8?style=flat-square" alt="MIT License" /></a>
+    <img src="https://img.shields.io/badge/node-%3E%3D22.0.0-34d399?style=flat-square" alt="Node >= 22" />
+    <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-6366f1?style=flat-square" alt="Platform" />
+    <img src="https://img.shields.io/badge/Agent%20Token-0%20Cost-0ea5e9?style=flat-square" alt="Zero Agent Token Cost" />
+  </p>
+  <p>
+    零 <code>app.asar</code> 修改 · 零 Agent Token 开销 · Steam Wallpaper Engine 原生库 · WebWallGL 实时场景 · 液态玻璃界面 · 在线无感热更新
   </p>
   <p>
     <a href="./README.en.md">English Documentation</a> ·
+    <a href="#效果预览">效果预览</a> ·
     <a href="#快速下载与多平台部署指南">多平台部署指南</a> ·
     <a href="#当前不足与已知限制">当前不足与已知限制</a> ·
-    <a href="#参考项目与开源致谢">参考与致谢</a> ·
     <a href="./THIRD_PARTY_NOTICES.md">第三方开源声明</a>
   </p>
 </div>
 
+> [!IMPORTANT]
+> **特别致谢与开源来源说明（已获原作者许可）**
+>
+> - 由衷感谢 **[elysia395/dsh-wallpaper-engine](https://github.com/elysia395/dsh-wallpaper-engine)**（MIT License · `Copyright (c) 2026 elysia395`）！本项目在获得原作者 **elysia395** 许可后，以其开创的 Steam 创意工坊壁纸解析、WebWallGL 动态超时与四级降级链、Web 壁纸沙箱 Shim、`project.json` 属性表单与媒体桥接理念为蓝图，面向 **Antigravity Desktop** 进行了独立原生移植与零 ASAR 架构重构。
+> - 由衷感谢 **[oneincase/webwallgl](https://github.com/oneincase/webwallgl)**（MIT License · `Copyright (c) 2026 oneincase`）提供浏览器端 WebGL Scene 场景壁纸核心渲染引擎。
+> - 同时致谢 **Antigravity 开源社区** 在零 ASAR Sidecar + CDP 注入生态上的探索，Aether 已原生做好与 `antigravity2-cn`、`antigravity-context-viewer`、`obsidian-prism` 等社区插件的命名空间隔离与视觉共存适配。完整第三方版权与协议文本见 [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)。
+
 ---
 
 ## 效果预览
+
+> [!NOTE]
+> 以下展示均为 **深色模式（Dark Mode）** 实拍效果。**浅色模式（Light Mode）** 虽然已内置珠光白柔雾自适应机制，但在部分明暗反差较大的动态壁纸下观感可能仍不尽如人意，后续会持续优化打磨。
+> 本项目刚刚开源，肯定还有不少不完善的地方，非常欢迎各位大佬提 [Issue](https://github.com/KR77726/aether/issues) 或 PR 指正、交流改进思路！
 
 ### 1. 主界面 · 全屏动态壁纸 + 液态玻璃统计卡片
 
@@ -199,22 +217,24 @@ node sidecars/daemon/main.mjs --teardown
 
 为方便评估与社区共建，以下如实列出目前版本（`v1.1.0`）的不足之处与计划改进方向：
 
-1. **非 Windows 平台能力尚不完整**：
+1. **浅色模式（Light Mode）观感仍在持续打磨中**：
+   - 目前主推并深度调优的是**深色模式**；浅色模式虽已内置珠光白柔雾自适应机制，但在面对极暗或高饱和复杂动态壁纸时，文字对比度与玻璃层次感可能仍不够理想，后续版本会继续优化浅色视觉体验（也欢迎各位大佬提出更优的浅色配色/滤镜建议）。
+2. **非 Windows 平台能力尚不完整**：
    - WASAPI 音频频谱、Windows GSMTC「正在播放」与 Win32/DWM Z-Order 窗口遮挡暂停目前仅实现了 Windows 原生 C# 助手；macOS（CoreAudio / MediaRemote / CGWindowList）与 Linux（PipeWire/PulseAudio / MPRIS / X11-Wayland）原生桥接尚未实现，当前会自动优雅降级，不影响壁纸播放与液态玻璃主功能。
-2. **依赖本地 CDP 调试端口**：
+3. **依赖本地 CDP 调试端口**：
    - 零 `app.asar` 热注入方案要求 Antigravity 以 `--remote-debugging-port=0` 启动（读取 `DevToolsActivePort`）。若未携带该参数启动，Sidecar 无法自动挂载界面。
-3. **部分高复杂度 Scene 与 Application 壁纸限制**：
+4. **部分高复杂度 Scene 与 Application 壁纸限制**：
    - WebWallGL 基于浏览器 WebGL 实现，极少数依赖特定专有着色器、重度粒子或脚本扩展的复杂 Scene 场景可能渲染异常或超时（Aether 会自动依次降级为 `内嵌 MP4 → GPU 截帧 → 预览图`）；出于安全原因，Steam 创意工坊中的 `.exe`（Application 类型）壁纸会被主动跳过不执行。
-4. **Antigravity 宿主大版本 UI 重构的适配风险**：
+5. **Antigravity 宿主大版本 UI 重构的适配风险**：
    - 虽然内置了自适应 DOM 兼容护栏（可自动穿透未知全屏不透明遮挡层）与一键热更新机制，但若 Antigravity 未来大版本彻底重构核心容器或弹窗 DOM 结构，仍可能需要通过发布新版本更新 CSS 选择器。
-5. **高分辨率动态壁纸的 GPU 占用**：
+6. **高分辨率动态壁纸的 GPU 占用**：
    - 4K 60fps 视频或高 DPR Scene 壁纸会持续占用一定显卡视频解码/渲染资源；笔记本或轻薄本建议在「播放性能」中开启 **30fps 转码上限**、降低 Scene 渲染 DPR，并保持「遮挡/隐藏/电池自动暂停」开启。
-6. **在线一键热更新依赖系统 `tar` 命令**：
+7. **在线一键热更新依赖系统 `tar` 命令**：
    - Windows 10/11、macOS 与常见 Linux 发行版均默认自带 `tar`；若极简环境缺少 `tar`，可改用 `git pull && npm run build && npm run install:plugin` 手动更新。
-7. **当前尚无自带默认壁纸包**：
+8. **当前尚无自带默认壁纸包**：
    - 为控制仓库体积与避免版权风险，仓库不捆绑第三方视频/壁纸素材；未安装 Steam Wallpaper Engine 的用户首次使用需拖放上传自己的视频或图片。
 
-欢迎提交 [Issue](https://github.com/KR77726/aether/issues) 或 PR 一起完善 macOS/Linux 媒体桥接与新版宿主适配！
+如果发现任何问题、兼容性 Bug 或更好的实现方案，非常欢迎各位大佬提交 [Issue](https://github.com/KR77726/aether/issues) 或 PR 一起打磨完善！
 
 ---
 
@@ -239,15 +259,8 @@ aether/
 
 ---
 
-## 参考项目与开源致谢
+## 开源协议与免责声明
 
-Aether 基于 **[MIT License](./LICENSE)** 开源发布。本项目在架构理念、渲染引擎与生态共存方面参考并由衷感谢以下优秀开源项目与作者（完整许可文本与版权声明见 [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)）：
+本项目基于 **[MIT License](./LICENSE)** 开源发布，完整上游开源许可与版权声明请查阅 [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)。
 
-- **[elysia395/dsh-wallpaper-engine](https://github.com/elysia395/dsh-wallpaper-engine)**（MIT License · `Copyright (c) 2026 elysia395`）
-  - 特别致谢原作者 **elysia395**！Aether 的核心功能蓝图、Steam 创意工坊壁纸解析方案、WebWallGL 动态超时与四级降级链、Web 壁纸沙箱 Shim 协议、`project.json` 属性表单以及媒体桥接设计理念均深受 `dsh-wallpaper-engine` 启发，并在此基础上针对 Antigravity Desktop 进行了独立原生移植与重构。
-- **[oneincase/webwallgl](https://github.com/oneincase/webwallgl)**（MIT License · `Copyright (c) 2026 oneincase`）
-  - 感谢 **oneincase** 开源的浏览器端 WebGL Scene 场景壁纸渲染引擎，让 Antigravity 能够在纯 Web 渲染层流畅运行大量 Steam Wallpaper Engine 场景壁纸。
-- **Antigravity 桌面端开源插件社区**
-  - 感谢开源社区探索的零 ASAR Sidecar + CDP 热注入生态实践，并特别对 `antigravity2-cn`、`antigravity-context-viewer`、`obsidian-prism` 等常用社区插件完成了命名空间隔离与视觉共存适配。
-
-> **免责与非关联声明**：Aether 为独立开源社区项目，与 Google LLC、Valve Corporation 或 Wallpaper Engine 无任何官方关联或背书关系。
+> **非关联声明**：Aether 为独立开源社区项目，与 Google LLC、Valve Corporation 或 Wallpaper Engine 无任何官方关联或背书关系。

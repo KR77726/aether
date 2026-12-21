@@ -1,22 +1,40 @@
 <div align="center">
-  <img src="./assets/logo.png" alt="Aether Logo" width="96" height="96" />
+  <img src="./assets/logo.png" alt="Aether Logo" width="104" height="104" />
   <h1>Aether</h1>
   <p><strong>Native Wallpaper Engine &amp; iOS Liquid Glass Visual Suite for Antigravity Desktop</strong></p>
   <p>
-    Zero <code>app.asar</code> Patching · Zero Agent Token Cost · Steam Workshop Library · WebWallGL Live Scenes · Adaptive Dark/Light Liquid Glass · One-Click Hot Updates
+    <a href="https://github.com/KR77726/aether/releases"><img src="https://img.shields.io/badge/release-v1.1.0-38bdf8?style=flat-square" alt="Release v1.1.0" /></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-818cf8?style=flat-square" alt="MIT License" /></a>
+    <img src="https://img.shields.io/badge/node-%3E%3D22.0.0-34d399?style=flat-square" alt="Node >= 22" />
+    <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-6366f1?style=flat-square" alt="Platform" />
+    <img src="https://img.shields.io/badge/Agent%20Token-0%20Cost-0ea5e9?style=flat-square" alt="Zero Agent Token Cost" />
+  </p>
+  <p>
+    Zero <code>app.asar</code> Patching · Zero Agent Token Cost · Steam Workshop Library · WebWallGL Live Scenes · Liquid Glass UI · One-Click Hot Updates
   </p>
   <p>
     <a href="./README.md">简体中文文档</a> ·
+    <a href="#screenshots">Screenshots</a> ·
     <a href="#download--cross-platform-deployment">Cross-Platform Setup</a> ·
     <a href="#current-limitations--known-gaps">Known Limitations</a> ·
-    <a href="#credits--acknowledgements">Credits &amp; Thanks</a> ·
     <a href="./THIRD_PARTY_NOTICES.md">Third-Party Notices</a>
   </p>
 </div>
 
+> [!IMPORTANT]
+> **Credits & Upstream Attribution (Published with Original Author's Blessing)**
+>
+> - Huge thanks to **[elysia395/dsh-wallpaper-engine](https://github.com/elysia395/dsh-wallpaper-engine)** (MIT License · `Copyright (c) 2026 elysia395`)! Published with kind permission from **elysia395**, Aether brings the Steam Workshop discovery model, WebWallGL live fallback chain, sandboxed Web wallpaper shims, `project.json` property controls, and media-bridge architecture pioneered by `dsh-wallpaper-engine` to **Antigravity Desktop** through an independent zero-ASAR Sidecar implementation.
+> - Powered by **[oneincase/webwallgl](https://github.com/oneincase/webwallgl)** (MIT License · `Copyright (c) 2026 oneincase`) for real-time browser WebGL rendering of Wallpaper Engine `.pkg` Scene wallpapers.
+> - Thanks to the **Antigravity Desktop plugin community** for zero-ASAR Sidecar + CDP practices; Aether is built with clean coexistence for `antigravity2-cn`, `antigravity-context-viewer`, and `obsidian-prism`. Full preserved upstream notices are in [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md).
+
 ---
 
 ## Screenshots
+
+> [!NOTE]
+> All screenshots below show **Dark Mode** captures. While **Light Mode** includes an adaptive pearl-frost readability scrim, its look across high-contrast or very dark animated wallpapers is still being refined and may feel less polished today — continuous Light Mode improvements are planned.
+> Feedback, bug reports, and improvement ideas are warmly welcomed via [Issues](https://github.com/KR77726/aether/issues) and PRs!
 
 ### 1. Home Workbench · Full-Bleed Live Wallpaper & Liquid Glass Dashboard
 
@@ -154,24 +172,21 @@ antigravity --remote-debugging-port=0
 
 Transparency matters — here are the known limitations in `v1.1.0`:
 
-1. **Windows-First Native Bridges**: System audio loopback spectrum (WASAPI), Now Playing (GSMTC), and Z-Order window occlusion (Win32/DWM) are currently implemented only for Windows. macOS (CoreAudio / MediaRemote / CGWindowList) and Linux (PipeWire/PulseAudio / MPRIS) bridges are not yet implemented and fall back cleanly without breaking wallpaper playback.
-2. **Requires Loopback CDP Flag**: Because Aether strictly avoids patching `app.asar`, Antigravity Desktop must be launched with `--remote-debugging-port=0`.
-3. **Complex Scene Shaders & `.exe` Application Wallpapers**: A small number of heavily customized Steam Workshop Scene wallpapers may exceed browser WebGL capabilities (handled gracefully via the 4-tier fallback chain). Application-type (`.exe`) wallpapers are intentionally skipped for security.
-4. **Future Antigravity Major UI Refactors**: While the adaptive DOM compatibility guard automatically heals unknown full-screen opaque wrappers, drastic future Antigravity layout rewrites may still require selector updates via `npm run update`.
-5. **GPU Overhead on 4K 60fps Media**: High-bitrate 4K/60fps videos or high-DPR WebGL scenes consume GPU decode/shader resources; laptop users should enable the 30fps FFmpeg cap and keep occlusion/battery auto-pause enabled.
-6. **One-Click Updater Requires `tar`**: Relies on the OS `tar` binary (pre-installed on Windows 10/11, macOS, and standard Linux). On stripped environments, update via `git pull && npm run build && npm run install:plugin`.
-7. **No Bundled Third-Party Wallpaper Media**: To keep the repository lightweight and copyright-clean, no copyrighted wallpaper files are bundled; users without Steam Wallpaper Engine can upload their own videos/images directly.
+1. **Light Mode Polish Still Evolving**: Dark Mode is currently the primary, most polished visual experience. Although Light Mode includes an adaptive pearl-frost readability veil, visual harmony over very dark or vibrant wallpapers can still be improved in future updates.
+2. **Windows-First Native Bridges**: System audio loopback spectrum (WASAPI), Now Playing (GSMTC), and Z-Order window occlusion (Win32/DWM) are currently implemented only for Windows. macOS (CoreAudio / MediaRemote / CGWindowList) and Linux (PipeWire/PulseAudio / MPRIS) bridges are not yet implemented and fall back cleanly without breaking wallpaper playback.
+3. **Requires Loopback CDP Flag**: Because Aether strictly avoids patching `app.asar`, Antigravity Desktop must be launched with `--remote-debugging-port=0`.
+4. **Complex Scene Shaders & `.exe` Application Wallpapers**: A small number of heavily customized Steam Workshop Scene wallpapers may exceed browser WebGL capabilities (handled gracefully via the 4-tier fallback chain). Application-type (`.exe`) wallpapers are intentionally skipped for security.
+5. **Future Antigravity Major UI Refactors**: While the adaptive DOM compatibility guard automatically heals unknown full-screen opaque wrappers, drastic future Antigravity layout rewrites may still require selector updates via `npm run update`.
+6. **GPU Overhead on 4K 60fps Media**: High-bitrate 4K/60fps videos or high-DPR WebGL scenes consume GPU decode/shader resources; laptop users should enable the 30fps FFmpeg cap and keep occlusion/battery auto-pause enabled.
+7. **One-Click Updater Requires `tar`**: Relies on the OS `tar` binary (pre-installed on Windows 10/11, macOS, and standard Linux). On stripped environments, update via `git pull && npm run build && npm run install:plugin`.
+8. **No Bundled Third-Party Wallpaper Media**: To keep the repository lightweight and copyright-clean, no copyrighted wallpaper files are bundled; users without Steam Wallpaper Engine can upload their own videos/images directly.
 
-Issues and PRs are warmly welcomed!
+Issues, feedback, and PRs are warmly welcomed!
 
 ---
 
-## Credits & Acknowledgements
+## License & Disclaimer
 
-Released under the **[MIT License](./LICENSE)**. See [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) for complete preserved upstream notices.
-
-- **[elysia395/dsh-wallpaper-engine](https://github.com/elysia395/dsh-wallpaper-engine)** (MIT License · `Copyright (c) 2026 elysia395`) — Huge thanks to **elysia395** for pioneering the architecture, Steam Workshop discovery model, WebWallGL fallback design, Web wallpaper shim protocol, and property/media-bridge concepts that inspired this independent Antigravity Desktop port.
-- **[oneincase/webwallgl](https://github.com/oneincase/webwallgl)** (MIT License · `Copyright (c) 2026 oneincase`) — Thanks to **oneincase** for the MIT-licensed browser WebGL Wallpaper Engine scene renderer.
-- **Antigravity Desktop Plugin Community** — Thanks to the community for zero-ASAR Sidecar + CDP practices and coexistence conventions with `antigravity2-cn`, `antigravity-context-viewer`, and `obsidian-prism`.
+Released under the **[MIT License](./LICENSE)**. See [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) for complete preserved upstream copyright notices.
 
 > **Disclaimer**: Aether is an independent open-source project and is not affiliated with or endorsed by Google LLC, Valve Corporation, or Wallpaper Engine.
