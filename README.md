@@ -18,17 +18,21 @@
 
 ## 效果预览
 
-### 深色模式 · 动态壁纸 + 液态玻璃工作台与壁纸库抽屉
+### 1. 主界面 · 全屏动态壁纸 + 液态玻璃统计卡片
 
-![Aether Dark Mode & Library Drawer](./docs/screenshots/hero-dark.png)
+![Aether Home Dynamic Wallpaper & Liquid Glass](./docs/screenshots/home-glass.png)
 
-### 浅色模式 · 珠光白柔雾自适应可读性 + 液态玻璃光学微调面板
+### 2. Aether 控制面板 · Steam Wallpaper Engine 创意工坊壁纸库抽屉
 
-![Aether Light Mode & Liquid Glass Controls](./docs/screenshots/hero-light.png)
+![Aether Control Panel & Wallpaper Library Drawer](./docs/screenshots/library-drawer.png)
 
-### 动态磨砂个人主页 + 实时音频频谱 / 正在播放 / 版本兼容诊断
+### 3. 上下文汇总 · 动态磨砂玻璃个人主页（无底层穿透重影）
 
-![Aether Profile Glass & Audio/System Panel](./docs/screenshots/panel-audio-system.png)
+![Aether Dynamic Frosted Profile Summary](./docs/screenshots/profile-summary.png)
+
+### 4. 原生设置弹窗 · 液态玻璃透视融合
+
+![Aether Liquid Glass Native Settings Modal](./docs/screenshots/settings-modal.png)
 
 ---
 

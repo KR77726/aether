@@ -18,17 +18,21 @@
 
 ## Screenshots
 
-### Dark Mode · Live Wallpaper + Liquid Glass Workbench & Wallpaper Library Drawer
+### 1. Home Workbench · Full-Bleed Live Wallpaper & Liquid Glass Dashboard
 
-![Aether Dark Mode & Library Drawer](./docs/screenshots/hero-dark.png)
+![Aether Home Dynamic Wallpaper & Liquid Glass](./docs/screenshots/home-glass.png)
 
-### Light Mode · Adaptive Pearl Frost Scrim + Liquid Glass Material Controls
+### 2. Aether Control Panel · Steam Wallpaper Engine Workshop Library Drawer
 
-![Aether Light Mode & Liquid Glass Controls](./docs/screenshots/hero-light.png)
+![Aether Control Panel & Wallpaper Library Drawer](./docs/screenshots/library-drawer.png)
 
-### Dynamic Frosted Summary Overlay + Audio Spectrum / Now Playing / Version Guard
+### 3. Context Summary · Dynamic Frosted Glass Profile View (Zero Bleed-Through)
 
-![Aether Profile Glass & Audio/System Panel](./docs/screenshots/panel-audio-system.png)
+![Aether Dynamic Frosted Profile Summary](./docs/screenshots/profile-summary.png)
+
+### 4. Native Settings Dialog · Seamless Liquid Glass Overlay
+
+![Aether Liquid Glass Native Settings Modal](./docs/screenshots/settings-modal.png)
 
 ---
 
