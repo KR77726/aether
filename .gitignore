@@ -1,0 +1,21 @@
+# Dependencies & build/runtime artifacts
+node_modules/
+dist/
+coverage/
+tmp/
+.tmp/
+
+# Logs & OS junk
+*.log
+*.log.*
+*.tmp*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local user data & secrets
+.env
+.env.*
+.daemon.pid
+.token-secret
+*.tgz

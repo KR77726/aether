@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Antigravity Wallpaper Engine Fallback</title>
+<style>
+  :root { color-scheme: dark; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0a0f1d; }
+  body { position: relative; font-family: -apple-system, "SF Pro Display", "PingFang SC", "Segoe UI", sans-serif; }
+  .bg {
+    position: absolute; inset: -30%;
+    background: linear-gradient(125deg, #0d1220 0%, #162238 28%, #1d3150 52%, #2b1a42 76%, #0c1f33 92%, #0a0f1d 100%);
+    filter: blur(60px); opacity: .88;
+    animation: drift 28s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    0%   { transform: translate3d(-4%, -3%, 0) scale(1); }
+    50%  { transform: translate3d(4%, 3%, 0) scale(1.06); }
+    100% { transform: translate3d(-2%, 2%, 0) scale(1.02); }
+  }
+  .orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(22px); opacity: .45;
+    mix-blend-mode: screen;
+    animation: float var(--d, 16s) ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: translate(0, 0) scale(1); }
+    50%     { transform: translate(5vw, -6vh) scale(1.12); }
+  }
+  .o1 { --d: 18s; width: 34vw; height: 34vw; left: -6vw; top: -10vh; background: radial-gradient(circle at 30% 30%, #4dd0ff, transparent 70%); }
+  .o2 { --d: 22s; width: 30vw; height: 30vw; right: -8vw; top: 4vh;  background: radial-gradient(circle at 30% 30%, #9b6bff, transparent 70%); }
+  .o3 { --d: 16s; width: 26vw; height: 26vw; left: 24vw; bottom: -14vh; background: radial-gradient(circle at 30% 30%, #63f5c8, transparent 70%); }
+  .grain {
+    position: absolute; inset: 0; opacity: .12;
+    background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,.55) 1px, transparent 0);
+    background-size: 32px 32px;
+    -webkit-mask-image: radial-gradient(120% 120% at 50% 40%, #000 30%, transparent 90%);
+            mask-image: radial-gradient(120% 120% at 50% 40%, #000 30%, transparent 90%);
+  }
+  .center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; text-align: center; color: #f5f5f7;
+  }
+  .badge {
+    font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 999px;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+    color: rgba(255,255,255,.72);
+  }
+  .clock {
+    font-size: 82px; font-weight: 200; font-variant-numeric: tabular-nums;
+    letter-spacing: 2px; line-height: 1; color: #fff;
+    text-shadow: 0 4px 36px rgba(70,130,255,.45);
+  }
+  .date { font-size: 15px; color: rgba(255,255,255,.56); letter-spacing: 1.5px; }
+</style>
+</head>
+<body>
+  <script>document.addEventListener("contextmenu", function (e) { e.preventDefault(); });</script>
+  <div class="bg"></div>
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+  <div class="grain"></div>
+  <div class="center">
+    <div class="badge">WebWallGL Ambient Fallback</div>
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="date" id="date"></div>
+  </div>
+  <script>
+    const pad = (n) => String(n).padStart(2, "0");
+    const tick = () => {
+      const d = new Date();
+      document.getElementById("clock").textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      const wd = ["周日","周一","周二","周三","周四","周五","周六"][d.getDay()];
+      document.getElementById("date").textContent = `${d.getFullYear()}年${pad(d.getMonth() + 1)}月${pad(d.getDate())}日 ${wd}`;
+    };
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
