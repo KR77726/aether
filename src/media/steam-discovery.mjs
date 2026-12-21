@@ -13,7 +13,7 @@
  */
 
 import { execFile } from 'node:child_process';
-import { access, readFile } from 'node:fs/promises';
+import { access, readdir, readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join, normalize, resolve } from 'node:path';
 
@@ -57,7 +57,23 @@ const WE_INSTALL_MARKERS = [
   join('distribution', 'wallpaper32.exe'),
   join('distribution', 'wallpaper64.exe'),
   join('distribution', 'version.json'),
+  join('projects', 'defaultprojects'),
+  join('projects', 'myprojects'),
 ];
+
+async function dirContainsProjectSubdirs(dir) {
+  try {
+    const entries = await readdir(dir, { withFileTypes: true });
+    let checked = 0;
+    for (const ent of entries) {
+      if (!ent.isDirectory() || ent.name.startsWith('.')) continue;
+      checked += 1;
+      if (await pathExists(join(dir, ent.name, 'project.json'))) return true;
+      if (checked >= 60) break;
+    }
+  } catch { /* ignore */ }
+  return false;
+}
 
 async function pathExists(p) {
   if (!p) return false;
@@ -286,14 +302,25 @@ export function createSteamDiscovery({ customDirs = [] } = {}) {
         }
       }
 
-      // Support customDirs pointing directly at a workshop 431960 content directory
+      // Support customDirs pointing directly at:
+      //  - a workshop 431960 content directory
+      //  - a single Wallpaper Engine project directory (contains project.json directly)
+      //  - ANY arbitrary folder containing Wallpaper Engine project subdirectories (e.g. portable/copied folders)
+      //  - a secondary portable WE install directory (projects/defaultprojects or projects/myprojects)
       for (const dir of dedupePaths([...envRoots, ...customList])) {
         const abs = resolve(dir);
+        if (!(await pathExists(abs))) continue;
+        const low = abs.toLowerCase();
         if (
-          abs.toLowerCase().endsWith(`\\${WE_APPID}`)
-          || abs.toLowerCase().endsWith(`/${WE_APPID}`)
+          low.endsWith(`\\${WE_APPID}`)
+          || low.endsWith(`/${WE_APPID}`)
+          || (await pathExists(join(abs, 'project.json')))
+          || (await dirContainsProjectSubdirs(abs))
         ) {
-          if (await pathExists(abs)) workshopDirs.push(abs);
+          workshopDirs.push(abs);
+        }
+        for (const sub of [join(abs, 'projects', 'defaultprojects'), join(abs, 'projects', 'myprojects')]) {
+          if (await pathExists(sub)) workshopDirs.push(sub);
         }
       }
 

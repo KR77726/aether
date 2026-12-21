@@ -2,6 +2,6 @@
   "name": "aether",
   "displayName": "Aether",
   "description": "Native Wallpaper Engine & Liquid Glass visual engine for Antigravity Desktop — local Steam Workshop Video/WebWallGL Scene/Web wallpapers, adaptive version guard, auto-pause power saving, and Windows WASAPI/SMTC bridge with zero agent token cost.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "logo": "assets/logo.png"
 }

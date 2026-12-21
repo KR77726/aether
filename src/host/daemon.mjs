@@ -354,6 +354,8 @@ export class WallpaperEngineDaemon {
       onLog: makeSubLog('updater'),
     });
 
+    let lastCustomDirsKey = JSON.stringify(initialSettings.steamCustomDirs || []);
+
     // Loopback API server
     this.apiServer = createApiServer({
       configStore: this.configStore,
@@ -367,6 +369,15 @@ export class WallpaperEngineDaemon {
       getDaemonStatus: () => this.getDaemonStatus(),
       onSettingsChanged: async (settings) => {
         this._syncAudioGating(settings);
+        const nextCustomKey = JSON.stringify(settings?.steamCustomDirs || []);
+        if (nextCustomKey !== lastCustomDirsKey) {
+          lastCustomDirsKey = nextCustomKey;
+          Promise.resolve(this.inventoryService?.getInventory?.({ forceRescan: true }))
+            .then((inv) => {
+              this.apiServer?.broadcastEvent?.('inventory', { count: inv?.items?.length || 0 });
+            })
+            .catch(() => {});
+        }
       },
       onLog: (m) => this.log(m, 'info', 'api'),
       port: this.apiPort,

@@ -3,7 +3,7 @@
   <h1>Aether</h1>
   <p><strong>Native Wallpaper Engine &amp; iOS Liquid Glass Visual Suite for Antigravity Desktop</strong></p>
   <p>
-    <a href="https://github.com/KR77726/aether/releases"><img src="https://img.shields.io/badge/release-v1.1.0-38bdf8?style=flat-square" alt="Release v1.1.0" /></a>
+    <a href="https://github.com/KR77726/aether/releases"><img src="https://img.shields.io/badge/release-v1.1.1-38bdf8?style=flat-square" alt="Release v1.1.1" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-818cf8?style=flat-square" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/node-%3E%3D22.0.0-34d399?style=flat-square" alt="Node >= 22" />
     <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-6366f1?style=flat-square" alt="Platform" />
@@ -58,7 +58,7 @@
 
 - **Zero-ASAR Sidecar + CDP Architecture**: Never patches `app.asar` and never kills or restarts `Antigravity.exe`. Survives Antigravity desktop updates cleanly and leaves zero DOM/CSS residue when disabled or unloaded.
 - **Zero Agent Token Overhead**: Ships zero `skills/`, `rules/`, `agents/`, or `mcp_config.json`. All settings live locally on the host (`~/.antigravity-wallpaper-engine`) with zero context injection.
-- **Native Steam Wallpaper Engine Library**: Discovers Steam `libraryfolders.vdf` (plus Windows Registry on Windows and standard Steam roots on macOS/Linux) for built-in projects, custom projects, Workshop (`431960`), and playlists — plus drag-and-drop custom MP4 / WebM / image uploads.
+- **Native Steam Wallpaper Engine Library & Custom Folders**: Discovers Steam `libraryfolders.vdf` (plus Windows Registry on Windows and standard Steam roots on macOS/Linux) for built-in projects, custom projects, Workshop (`431960`), and playlists — plus an in-panel **Custom Wallpaper Folders** manager (supporting portable WE installs and any folder containing `project.json` wallpapers) and drag-and-drop custom MP4 / WebM / image uploads.
 - **Complete Media & Live Rendering Pipeline**:
   - **Video**: HTTP `206 Partial Content` range streaming + on-demand FFmpeg FPS-cap transcoding (`Original` / `60fps` / `30fps`, `-movflags +faststart`) and automatic thumbnail extraction.
   - **Scene (WebWallGL)**: Served via an isolated loopback media origin with byte-progress dynamic timeout budgets, stall recovery, GPU frame capture, and a 4-tier automatic fallback chain (`Live WebGL → Embedded MP4 → GPU Frame → Preview`).
@@ -170,7 +170,7 @@ antigravity --remote-debugging-port=0
 
 ## Current Limitations & Known Gaps
 
-Transparency matters — here are the known limitations in `v1.1.0`:
+Transparency matters — here are the known limitations in `v1.1.1`:
 
 1. **Light Mode Polish Still Evolving**: Dark Mode is currently the primary, most polished visual experience. Although Light Mode includes an adaptive pearl-frost readability veil, visual harmony over very dark or vibrant wallpapers can still be improved in future updates.
 2. **Windows-First Native Bridges**: System audio loopback spectrum (WASAPI), Now Playing (GSMTC), and Z-Order window occlusion (Win32/DWM) are currently implemented only for Windows. macOS (CoreAudio / MediaRemote / CGWindowList) and Linux (PipeWire/PulseAudio / MPRIS) bridges are not yet implemented and fall back cleanly without breaking wallpaper playback.

@@ -1,6 +1,6 @@
 {
   "name": "aether-antigravity",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Aether — Native Wallpaper Engine & iOS Liquid Glass plugin for Antigravity Desktop (zero-ASAR CDP sidecar, Steam Workshop Video/WebWallGL Scene/Web wallpapers, adaptive DOM compat guard, online hot-updater, and Windows WASAPI/SMTC bridge with zero agent token cost).",
   "type": "module",
   "license": "MIT",

@@ -534,6 +534,11 @@ export function createWallpaperScanner(defaults = {}) {
 
     const candidateDirs = [];
     for (const root of roots) {
+      // Support custom directory pointing directly at a single wallpaper folder containing project.json
+      if (await pathExists(join(root.dir, 'project.json'))) {
+        candidateDirs.push({ dir: root.dir, source: root.source, prefix: root.prefix });
+        continue;
+      }
       let names;
       try {
         names = await readdir(root.dir);

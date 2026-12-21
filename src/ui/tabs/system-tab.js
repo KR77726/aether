@@ -42,6 +42,70 @@ export function createSystemTab(ctx, { notify } = {}) {
     steamPathInfo,
   ]));
 
+  /* ---------- 1b. Custom Wallpaper Folders (Portable WE / External Workshop Dirs) ---------- */
+  const customDirsList = el('div', { class: 'ag-we-col', style: { gap: '5px' } });
+  const customDirInput = el('input', {
+    type: 'text',
+    class: 'ag-we-input',
+    placeholder: '粘贴 Steam 库、绿色版 WE 或含壁纸的文件夹路径...',
+  });
+  let savingCustomDir = false;
+
+  async function saveCustomDirs(nextDirs, toastPrefix) {
+    if (savingCustomDir) return;
+    savingCustomDir = true;
+    addCustomDirBtn.disabled = true;
+    try {
+      await ctx.updateSettings?.({ steamCustomDirs: nextDirs }, { immediate: true });
+      await ctx.rescanLibrary?.();
+      await fetchHealth(false);
+      const total = Array.isArray(ctx.getState?.()?.inventory?.items) ? ctx.getState().inventory.items.length : 0;
+      notify?.(`${toastPrefix}，当前共扫描到 ${total} 个壁纸`);
+    } catch (err) {
+      notify?.(`更新壁纸目录失败：${err?.message || err}`, 'error');
+    } finally {
+      savingCustomDir = false;
+      addCustomDirBtn.disabled = false;
+    }
+  }
+
+  const addCustomDirBtn = el('button', {
+    type: 'button',
+    class: 'ag-we-btn ag-we-btn-xs ag-we-btn-primary',
+    onClick: () => {
+      const raw = customDirInput.value.trim().replace(/^["']|["']$/g, '');
+      if (!raw) {
+        notify?.('请先粘贴文件夹路径', 'error');
+        customDirInput.focus();
+        return;
+      }
+      const cur = Array.isArray(lastState?.settings?.steamCustomDirs) ? lastState.settings.steamCustomDirs : [];
+      if (cur.some((d) => d.toLowerCase() === raw.toLowerCase())) {
+        notify?.('该目录已在扫描列表中');
+        return;
+      }
+      customDirInput.value = '';
+      saveCustomDirs([...cur, raw], '已添加目录并完成扫描');
+    },
+  }, [icon('plus', 12), el('span', { text: '添加并扫描' })]);
+
+  customDirInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addCustomDirBtn.click();
+    }
+  });
+
+  scroll.appendChild(createSectionCard('自定义壁纸目录（绿色版 / 外置库）', null, [
+    el('div', {
+      class: 'ag-we-row-hint',
+      style: { marginTop: '0' },
+      text: '正版 Steam 会自动发现；如使用绿色版 Wallpaper Engine 或把壁纸放到了其他目录，可在此直接粘贴路径：',
+    }),
+    el('div', { class: 'ag-we-inline-row' }, [customDirInput, addCustomDirBtn]),
+    customDirsList,
+  ]));
+
   /* ---------- 2. Host Version Resilience & Live Update ---------- */
   const compatBadge = el('span', { class: 'ag-we-badge is-ok', text: '检测中' });
   const compatInfo = el('div', { class: 'ag-we-row-hint', text: '自适应宿主 DOM 兼容护栏已启用：Antigravity 升级时自动识别并穿透新版不透明遮挡容器。' });
@@ -431,10 +495,50 @@ export function createSystemTab(ctx, { notify } = {}) {
     }
   }
 
+  let lastCustomDirsSig = '';
+
+  function renderCustomDirs() {
+    const dirs = Array.isArray(lastState?.settings?.steamCustomDirs) ? lastState.settings.steamCustomDirs : [];
+    const sig = dirs.join('\0');
+    if (sig === lastCustomDirsSig) return;
+    lastCustomDirsSig = sig;
+    clearChildren(customDirsList);
+    if (!dirs.length) {
+      customDirsList.appendChild(el('div', {
+        class: 'ag-we-row-hint',
+        style: { marginTop: '0', opacity: '0.72' },
+        text: '暂未添加自定义目录（当前仅使用自动探测的 Steam 库与本地上传）。',
+      }));
+      return;
+    }
+    for (let i = 0; i < dirs.length; i += 1) {
+      const dir = dirs[i];
+      const rmBtn = el('button', {
+        type: 'button',
+        class: 'ag-we-btn ag-we-btn-xs ag-we-btn-ghost',
+        title: '移除此目录',
+        onClick: () => {
+          const next = dirs.filter((x) => x !== dir);
+          saveCustomDirs(next, '已移除目录并刷新壁纸库');
+        },
+      }, [icon('x', 12)]);
+      customDirsList.appendChild(el('div', { class: 'ag-we-row' }, [
+        el('span', {
+          class: 'ag-we-stat-v',
+          style: { flex: '1', minWidth: '0', marginTop: '0', fontSize: '11px' },
+          title: dir,
+          text: dir,
+        }),
+        rmBtn,
+      ]));
+    }
+  }
+
   function sync(state) {
     lastState = state || {};
     if (lastState.health) healthData = lastState.health;
     renderHealth();
+    renderCustomDirs();
     renderCompatAndUpdate();
     renderCoexistence();
   }

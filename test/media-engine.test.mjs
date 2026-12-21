@@ -621,3 +621,46 @@ test('media origin serves real scene.pkg with byte progress, injects WE shim + s
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('steamDiscovery & wallpaperScanner support arbitrary custom folders, portable WE dirs, and direct single-project dirs', async () => {
+  const dir = makeTempDir('agwe-custom-dirs-');
+  try {
+    // Layout D: arbitrary folder containing wallpaper subdirectories (no "431960" suffix)
+    const arbitraryRoot = join(dir, 'MyWallpapers');
+    const wpA = join(arbitraryRoot, 'aurora-pack');
+    mkdirSync(wpA, { recursive: true });
+    writeFileSync(join(wpA, 'bg.png'), VALID_1X1_PNG);
+    writeFileSync(join(wpA, 'project.json'), JSON.stringify({ title: 'Aurora Custom Pack', type: 'image', file: 'bg.png' }));
+
+    // Layout E: direct single wallpaper directory containing project.json
+    const singleWp = join(dir, 'SoloWallpaper');
+    mkdirSync(singleWp, { recursive: true });
+    writeFileSync(join(singleWp, 'solo.png'), VALID_1X1_PNG);
+    writeFileSync(join(singleWp, 'project.json'), JSON.stringify({ title: 'Solo Direct Project', type: 'image', file: 'solo.png' }));
+
+    // Layout B: portable Wallpaper Engine directory with projects/myprojects
+    const portableWe = join(dir, 'PortableWE');
+    const myProj = join(portableWe, 'projects', 'myprojects', 'custom-scene');
+    mkdirSync(myProj, { recursive: true });
+    writeFileSync(join(myProj, 'frame.png'), VALID_1X1_PNG);
+    writeFileSync(join(myProj, 'project.json'), JSON.stringify({ title: 'Portable MyProject', type: 'image', file: 'frame.png' }));
+
+    const discovery = createSteamDiscovery({ customDirs: [arbitraryRoot, singleWp, portableWe] });
+    const roots = await discovery.discoverRoots();
+    assert.ok(roots.workshopDirs.includes(arbitraryRoot), 'arbitrary folder with project.json subdirs should be discovered');
+    assert.ok(roots.workshopDirs.includes(singleWp), 'direct single project.json folder should be discovered');
+    assert.ok(
+      roots.workshopDirs.includes(join(portableWe, 'projects', 'myprojects')) || roots.weRoot === portableWe,
+      'portable WE projects/myprojects should be discovered',
+    );
+
+    const scanner = createWallpaperScanner();
+    const scanned = await scanner.scan({ weRoot: null, workshopDirs: [arbitraryRoot, singleWp, join(portableWe, 'projects', 'myprojects')], uploadDir: null });
+    const titles = new Set(scanned.entries.map((e) => e.title));
+    assert.ok(titles.has('Aurora Custom Pack'));
+    assert.ok(titles.has('Solo Direct Project'));
+    assert.ok(titles.has('Portable MyProject'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

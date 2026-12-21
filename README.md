@@ -3,7 +3,7 @@
   <h1>Aether</h1>
   <p><strong>面向 Antigravity Desktop 的原生动态壁纸引擎与 iOS 液态玻璃视觉套件</strong></p>
   <p>
-    <a href="https://github.com/KR77726/aether/releases"><img src="https://img.shields.io/badge/release-v1.1.0-38bdf8?style=flat-square" alt="Release v1.1.0" /></a>
+    <a href="https://github.com/KR77726/aether/releases"><img src="https://img.shields.io/badge/release-v1.1.1-38bdf8?style=flat-square" alt="Release v1.1.1" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-818cf8?style=flat-square" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/node-%3E%3D22.0.0-34d399?style=flat-square" alt="Node >= 22" />
     <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-6366f1?style=flat-square" alt="Platform" />
@@ -58,7 +58,7 @@
 
 - **零侵入 Sidecar + CDP 架构**：不修改 `app.asar`，不强杀或强制重启 `Antigravity.exe`。Antigravity 版本升级后插件依然保留；关闭或卸载即 100% 无痕恢复原生界面。
 - **零 Agent Token 消耗**：插件目录不包含任何 `skills/`、`rules/`、`agents/` 或 `mcp_config.json`，所有壁纸与界面设置全部持久化在本地宿主目录（`~/.antigravity-wallpaper-engine`），不向 AI 对话注入任何上下文。
-- **Steam Wallpaper Engine 原生壁纸库**：自动解析 Steam `libraryfolders.vdf`（Windows 同步支持注册表发现，macOS / Linux 支持常见目录与自定义路径），识别内置壁纸 (`defaultprojects`)、自定义工程 (`myprojects`)、创意工坊 (`431960`) 与官方播放列表；支持拖放上传本地 MP4 / WebM / 图片。
+- **Steam Wallpaper Engine 原生壁纸库与自定义目录**：自动解析 Steam `libraryfolders.vdf`（Windows 同步支持注册表发现，macOS / Linux 支持常见目录），识别内置壁纸 (`defaultprojects`)、自定义工程 (`myprojects`)、创意工坊 (`431960`) 与官方播放列表；同时支持在面板「系统诊断 → 自定义壁纸目录」直接添加绿色版 WE / 任意外置壁纸文件夹，以及拖放上传本地 MP4 / WebM / 图片。
 - **全类型动态渲染管线**：
   - **视频壁纸**：HTTP `206 Partial Content` 范围流式播放，支持按需 FFmpeg 帧率上限转码（`原画` / `60fps` / `30fps`，自动 `-movflags +faststart`）与自动预览图提取。
   - **Scene 场景壁纸（WebWallGL）**：通过独立本地回环 Media Origin 服务 `scene.pkg` / 散装资源，实时 WebGL 渲染；具备大包传输感知动态超时、心跳自愈、GPU 首帧缓存与四级自动降级链（`Live 实时渲染 → 内嵌 MP4 → GPU 截帧 → 静态预览图`）。
@@ -215,7 +215,7 @@ node sidecars/daemon/main.mjs --teardown
 
 ## 当前不足与已知限制
 
-为方便评估与社区共建，以下如实列出目前版本（`v1.1.0`）的不足之处与计划改进方向：
+为方便评估与社区共建，以下如实列出目前版本（`v1.1.1`）的不足之处与计划改进方向：
 
 1. **浅色模式（Light Mode）观感仍在持续打磨中**：
    - 目前主推并深度调优的是**深色模式**；浅色模式虽已内置珠光白柔雾自适应机制，但在面对极暗或高饱和复杂动态壁纸时，文字对比度与玻璃层次感可能仍不够理想，后续版本会继续优化浅色视觉体验（也欢迎各位大佬提出更优的浅色配色/滤镜建议）。
