@@ -4,6 +4,6 @@
     "../daemon/main.mjs"
   ],
   "restart_policy": "always",
-  "display_name": "Antigravity Wallpaper Engine Daemon",
-  "description": "Zero-ASAR live wallpaper sidecar, independent media origin, WebWallGL Scene/Web renderer host, and Windows audio/media bridge for Antigravity."
+  "display_name": "Aether Wallpaper Engine Daemon",
+  "description": "Zero-ASAR live wallpaper sidecar, independent media origin, WebWallGL Scene/Web renderer host, and Windows audio/media bridge for Antigravity Desktop."
 }

@@ -84,25 +84,28 @@ function buildGlassCss() {
     `${ON} #root { position: relative; z-index: 1; background: transparent !important; }`,
     `${ON}${BODY_SAFE} { background: transparent !important; background-color: transparent !important; background-image: none !important; }`,
 
-    /* Transparent Antigravity v2.42+ shell, layout & adaptive auto-healed containers (never inside browser holes) */
-    `${ON}${BODY_SAFE} :is(.agy-shell, .agy-inset-shell, .agy-sheet, .agy-home, main, [role="main"], [data-ag-cs-home-sheet="1"], [data-main-content-body], [data-ag-cs-conv-seat="1"], [data-testid="sidebar-split"], [data-testid="sidebar-split"] > div:first-child, [data-testid="conversation-view"], [data-testid="overview-panel-host"], [data-testid="aux-pane-split"] > div:first-child, [data-ag-we-auto-clear="1"])${NO_HOLE} { background-color: transparent !important; background-image: none !important; }`,
+    /* Transparent Antigravity v2.42/v2.43+ shell, layout & adaptive auto-healed containers (never inside browser holes) */
+    `${ON}${BODY_SAFE} :is(.agy-shell, .agy-inset-shell, .agy-sheet, .agy-home, main, [role="main"], [data-ag-cs-home-sheet="1"], [data-main-content-body], [data-ag-cs-conv-seat="1"], [data-testid="sidebar-split"], [data-testid="conversation-view"], [data-testid="overview-panel-host"], [data-side-panel-strip], [data-ag-we-auto-clear="1"])${NO_HOLE} { background-color: transparent !important; background-image: none !important; }`,
+    `${ON}${BODY_SAFE} :is([data-testid="sidebar-split"], [data-testid="aux-pane-split"]) > div:first-child${NO_HOLE} { background-color: transparent !important; background-image: none !important; }`,
     `${ON}${BODY_SAFE} .agy-sheet${NO_HOLE}, ${ON}${BODY_SAFE} .agy-shell${NO_HOLE}, ${ON}${BODY_SAFE} [data-ag-cs-home-sheet="1"]${NO_HOLE}, ${ON}${BODY_SAFE} [data-ag-we-auto-clear="1"]${NO_HOLE} { background: transparent !important; }`,
     `${ON}${BODY_SAFE} .agy-sheet${NO_HOLE} > div.flex-1.min-h-0.flex.flex-col, ${ON}${BODY_SAFE} .agy-sheet${NO_HOLE} > div.flex-1.min-h-0.flex.flex-col > div.flex-1.min-w-0.h-full, ${ON}${BODY_SAFE} [data-tiling-pane]${NO_HOLE} > div.flex-1 { background: transparent !important; background-color: transparent !important; }`,
 
-    /* Clear top titlebar & pane toolbar washes in dark mode; add subtle frosted pearl wash in light mode for crisp dark ink/icon legibility */
+    /* Clear top titlebar & pane toolbar washes in dark mode; add luminous pearl glass wash in light mode for crisp dark ink/icon legibility */
     `${ON}${BODY_SAFE} :is(.agy-shell > div.shrink-0.flex, [data-testid="aux-pane-split"] > div > div.shrink-0, [data-testid="title-menu-bar"], [data-testid="legacy-window-controls-reserve"], [data-testid="pane-titlebar-toolbar"] > div.absolute.right-0, [data-testid="right-cluster-fade"]) { background: transparent !important; background-image: none !important; }`,
-    `${ON_LIGHT}${BODY_SAFE} :is(.agy-shell > div.shrink-0.flex, [data-testid="aux-pane-split"] > div > div.shrink-0) { background: var(--ag-we-titlebar-bg, rgba(248, 250, 255, 0.56)) !important; }`,
+    `${ON_LIGHT}${BODY_SAFE} :is(.agy-shell > div.shrink-0.flex, [data-testid="aux-pane-split"] > div > div.shrink-0, [data-side-panel-strip]) { background: var(--ag-we-titlebar-bg, rgba(248, 250, 255, 0.68)) !important; border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important; }`,
     `${ON}${BODY_SAFE} [data-testid="conversation-view"]::before { background: transparent !important; display: none !important; }`,
+    /* Keep maximized/overlaid Antigravity v2.43 side-panel tab controls clickable (no-drag) */
+    `${ON}${BODY_SAFE} [data-split-overlaid="true"] :is([data-testid="side-panel-tab-strip-scroller"], [data-testid="side-panel-tab-strip-scroller"] button, #${DOM_IDS.TRIGGER}) { -webkit-app-region: no-drag !important; app-region: no-drag !important; }`,
 
-    /* Right auxiliary pane (files / terminal / plugins drawer) glass matching left sidebar (excludes native browser holes) */
-    `${SB_GLASS}${BODY_SAFE} [data-testid="aux-pane-split"] > div:last-child${NO_HOLE} div.flex-grow.basis-0.overflow-hidden${NO_HOLE} {` +
+    /* Right auxiliary & v2.43 inset side-panel (files / artifacts / terminal / plugins) glass matching left sidebar (excludes native browser holes) */
+    `${SB_GLASS}${BODY_SAFE} :is([data-testid="aux-pane-split"] > div:last-child${NO_HOLE} div.flex-grow.basis-0.overflow-hidden${NO_HOLE}, [data-side-panel-body]${NO_HOLE}) {` +
       ` background: rgba(${tint}, var(--ag-we-sidebar-a, 0.52)) !important;` +
       ` backdrop-filter: ${blurFn} !important;` +
       ` -webkit-backdrop-filter: ${blurFn} !important;` +
       ` border-left: 1px solid ${rim} !important;` +
       ` box-shadow: inset 0 1px 0 ${spec} !important;` +
     ` }`,
-    `${SB_TRANS}${BODY_SAFE} [data-testid="aux-pane-split"] > div:last-child${NO_HOLE} div.flex-grow.basis-0.overflow-hidden${NO_HOLE} {` +
+    `${SB_TRANS}${BODY_SAFE} :is([data-testid="aux-pane-split"] > div:last-child${NO_HOLE} div.flex-grow.basis-0.overflow-hidden${NO_HOLE}, [data-side-panel-body]${NO_HOLE}) {` +
       ` background: rgba(${tint}, 0.14) !important;` +
       ` backdrop-filter: none !important;` +
       ` -webkit-backdrop-filter: none !important;` +
@@ -151,9 +154,10 @@ function buildGlassCss() {
     /* Main reading column balanced readability veil (smooth open canvas without boxy message cards) */
     `${GLASS}${BODY_SAFE} :is([data-main-content-body], [data-ag-cs-conv-seat="1"])${NO_HOLE} {` +
       ` background: rgba(${tint}, var(--ag-we-read-a, 0.22)) !important;` +
+      ` background-color: rgba(${tint}, var(--ag-we-read-a, 0.22)) !important;` +
     ` }`,
 
-    /* Open, borderless AI prose with crisp typography & subtle text-shadow for legibility over bright wallpapers */
+    /* Open, borderless AI prose with crisp typography & subtle text-shadow for legibility over bright/complex wallpapers */
     `${ON}${BODY_SAFE} :is([data-testid="agent-response"], [data-testid="planner-response-text"]) [data-markdown-root] {` +
       ` background: transparent !important;` +
       ` color: var(--ag-we-text-primary, #f8fafc) !important;` +
@@ -169,16 +173,33 @@ function buildGlassCss() {
     `${ON}${BODY_SAFE} :is([data-testid="agent-response"], [data-testid="planner-response-text"]) [data-markdown-root] a {` +
       ` color: var(--ag-we-link-fg, #93c5fd) !important;` +
     ` }`,
-    /* Light-mode inline code & file chips readability boost over dynamic wallpapers */
+    /* Light-mode global readability polish: crisp dark slate ink on Home greeting, sidebar, toolbars, inline code & file chips */
+    `${ON_LIGHT}${BODY_SAFE} :is(.agy-home h1, .agy-home h2, .agy-home h3, [data-testid="conversation-row-sidebar"], [data-testid="pane-titlebar-toolbar"]) {` +
+      ` color: var(--ag-we-text-primary, #0f172a) !important;` +
+      ` text-shadow: 0 1px 2px rgba(255, 255, 255, 0.88);` +
+    ` }`,
+    `${ON_LIGHT}${BODY_SAFE} :is([data-main-content-body], .agy-home, aside.bg-sidebar, [role="navigation"].bg-sidebar) {` +
+      ` --muted-foreground: rgba(30, 41, 59, 0.80);` +
+      ` --foreground: #0f172a;` +
+    ` }`,
     `${ON_LIGHT}${BODY_SAFE} :is([data-testid="agent-response"], [data-testid="planner-response-text"]) [data-markdown-root] :is(code:not(pre code), a[href^="file://"]) {` +
-      ` background: rgba(255, 255, 255, 0.76) !important;` +
-      ` border: 1px solid rgba(15, 23, 42, 0.12) !important;` +
+      ` background: rgba(255, 255, 255, 0.84) !important;` +
+      ` border: 1px solid rgba(15, 23, 42, 0.14) !important;` +
       ` border-radius: 6px !important;` +
       ` color: #0f172a !important;` +
       ` text-shadow: none !important;` +
     ` }`,
     `${ON_LIGHT}${BODY_SAFE} :is([data-testid="agent-response"], [data-testid="planner-response-text"]) [data-markdown-root] a[href^="file://"] {` +
       ` color: #1d4ed8 !important;` +
+    ` }`,
+    `${ON_LIGHT}${BODY_SAFE} [data-testid="settings-sidebar"] {` +
+      ` background: rgba(244, 247, 252, 0.56) !important;` +
+      ` background-color: rgba(244, 247, 252, 0.56) !important;` +
+    ` }`,
+    `${ON_LIGHT}${BODY_SAFE} [data-testid="settings-main-scroller"] :is(.rounded-xl, .bg-card, [data-testid="settings-app-version-card"], [data-testid="api-keys-section"], [data-testid^="voice-settings-"], [data-testid^="settings-"][data-testid$="-card"], [data-testid^="settings-"][data-testid$="-section"]) {` +
+      ` background: rgba(255, 255, 255, 0.68) !important;` +
+      ` background-color: rgba(255, 255, 255, 0.68) !important;` +
+      ` border-color: rgba(15, 23, 42, 0.12) !important;` +
     ` }`,
 
     /* User Message Bubbles (single-pass glass on outer frame, zero nested double blur on inner bubble) */
@@ -281,15 +302,15 @@ function buildGlassCss() {
       ` background-color: transparent !important;` +
     ` }`,
 
-    /* Hide underlying conversation/home content (keeping sidebar & top titlebar visible) while full-page Context Viewer ("上下文汇总") overlay is open so chat text NEVER bleeds through! */
-    `${ON}:has(#ag-profile-home-page:not([hidden]), #ag-context-insights-page:not([hidden]))${BODY_SAFE} :is([data-main-content-body], [data-testid="conversation-view"], .agy-home, .surface-composer-card, #composer-status-bar, [data-ag-cs-home-sheet="1"], [data-ag-cs-conv-seat="1"]):not(:has(#ag-profile-home-page:not([hidden]), #ag-context-insights-page:not([hidden]))) {` +
+    /* Hide underlying conversation/home content (keeping sidebar & top titlebar visible) while full-page Context Viewer ("上下文汇总" / "数据洞察" / "社区广场") overlay is open so chat text NEVER bleeds through! */
+    `${ON}:has(#ag-profile-home-page:not([hidden]), #ag-context-insights-page:not([hidden]), #ag-community-lounge-page:not([hidden]))${BODY_SAFE} :is([data-main-content-body], [data-testid="conversation-view"], .agy-home, .surface-composer-card, #composer-status-bar, [data-ag-cs-home-sheet="1"], [data-ag-cs-conv-seat="1"]):not(:has(#ag-profile-home-page:not([hidden]), #ag-context-insights-page:not([hidden]), #ag-community-lounge-page:not([hidden]))) {` +
       ` opacity: 0 !important;` +
       ` visibility: hidden !important;` +
       ` pointer-events: none !important;` +
     ` }`,
 
-    /* Context Viewer / Profile Home full-page views ("上下文汇总" #ag-profile-home-page & #ag-context-insights-page) — single-pass dynamic Liquid Glass over live wallpaper */
-    `${ON}${BODY_SAFE} :is(#ag-profile-home-page, #ag-context-insights-page) {` +
+    /* Context Viewer / Profile Home / Community Lounge full-page views — single-pass dynamic Liquid Glass over live wallpaper */
+    `${ON}${BODY_SAFE} :is(#ag-profile-home-page, #ag-context-insights-page, #ag-community-lounge-page) {` +
       ` --ag-custom-panel-bg: transparent;` +
       ` --ag-si-page-bg: transparent;` +
       ` --ag-ph-bg: rgba(${tint}, 0.78);` +
@@ -304,13 +325,13 @@ function buildGlassCss() {
       ` backdrop-filter: blur(var(--ag-we-page-blur, 14px)) saturate(var(--ag-we-sat, 145%)) !important;` +
       ` -webkit-backdrop-filter: blur(var(--ag-we-page-blur, 14px)) saturate(var(--ag-we-sat, 145%)) !important;` +
     ` }`,
-    `${GLASS}${BODY_SAFE} :is(#ag-profile-home-page, #ag-context-insights-page) :is(.ag-ph-capsule-strip, .ag-ph-ctrl-bar, .ag-ph-period-card, .ag-ph-card, .ag-ci-kpi-card, .ag-ci-card, .om-hm-wrap) {` +
+    `${GLASS}${BODY_SAFE} :is(#ag-profile-home-page, #ag-context-insights-page, #ag-community-lounge-page) :is(.ag-ph-capsule-strip, .ag-ph-ctrl-bar, .ag-ph-period-card, .ag-ph-card, .ag-ci-kpi-card, .ag-ci-card, .om-hm-wrap, #ag-community-floating-card) {` +
       ` background: rgba(${tint}, var(--ag-we-profile-card-a, 0.64)) !important;` +
       ` background-color: rgba(${tint}, var(--ag-we-profile-card-a, 0.64)) !important;` +
       ` border-color: ${rim} !important;` +
       ` box-shadow: inset 0 1px 0 ${spec}, var(--ag-we-shadow-sm) !important;` +
     ` }`,
-    `${GLASS}${BODY_SAFE} :is(#ag-profile-home-page, #ag-context-insights-page) :is(.ag-ph-btn, .ag-ci-btn) {` +
+    `${GLASS}${BODY_SAFE} :is(#ag-profile-home-page, #ag-context-insights-page, #ag-community-lounge-page) :is(.ag-ph-btn, .ag-ci-btn) {` +
       ` background: rgba(${tint}, 0.56) !important;` +
       ` border-color: ${rim} !important;` +
     ` }`,
@@ -492,13 +513,13 @@ export function applyGlassStyles(rawSettings, runtimeState = {}) {
 
   const sidebarAlpha = s.sidebarGlassMode === 'transparent'
     ? 0.08
-    : clamp(s.glassOpacity * (isLight ? 1.18 : 0.92), isLight ? 0.42 : 0.16, 0.94);
+    : clamp(s.glassOpacity * (isLight ? 1.24 : 0.92), isLight ? 0.50 : 0.16, 0.94);
   const readAlpha = isLight
-    ? clamp(Math.max(0.24, s.readabilityFloor * 0.62), 0.18, 0.56)
+    ? clamp(Math.max(0.32, s.readabilityFloor * 0.72), 0.26, 0.64)
     : clamp(s.readabilityFloor * 0.28, 0.03, 0.45);
   const lightScrimAlpha = s.glassEnabled === false
-    ? clamp(Math.max(0.42, s.glassScrim), 0.35, 0.72)
-    : clamp(Math.max(0.46, s.glassScrim * 0.62 + s.readabilityFloor * 0.66), 0.40, 0.78);
+    ? clamp(Math.max(0.46, s.glassScrim), 0.38, 0.74)
+    : clamp(Math.max(0.50, s.glassScrim * 0.62 + s.readabilityFloor * 0.68), 0.44, 0.80);
   const pageGlassAlpha = isLight
     ? clamp(Math.max(0.54, s.glassOpacity * 0.92), 0.48, 0.82)
     : clamp(Math.max(0.38, s.glassOpacity * 0.76), 0.34, 0.72);
@@ -537,7 +558,7 @@ export function applyGlassStyles(rawSettings, runtimeState = {}) {
     '--ag-we-profile-card-a': String(Number(profileCardAlpha.toFixed(3))),
     '--ag-we-sidebar-a': String(Number(sidebarAlpha.toFixed(3))),
     '--ag-we-code-a': String(Number(codeAlpha.toFixed(3))),
-    '--ag-we-titlebar-bg': isLight ? 'rgba(248, 250, 255, 0.56)' : 'transparent',
+    '--ag-we-titlebar-bg': isLight ? 'rgba(248, 250, 255, 0.68)' : 'transparent',
     '--ag-we-elev-rgb': isLight ? '15, 23, 42' : '255, 255, 255',
     '--ag-we-elev-a': isLight ? '0.045' : '0.055',
     '--ag-we-text-primary': isLight ? '#0f172a' : '#f8fafc',

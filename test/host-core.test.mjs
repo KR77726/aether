@@ -213,6 +213,8 @@ test('cdp-transport target filtering matches Antigravity renderer rules accurate
   const eligible = [
     { type: 'page', url: 'https://127.0.0.1:44123/', title: 'Antigravity', webSocketDebuggerUrl: ws },
     { type: 'page', url: 'http://127.0.0.1:44123/workbench', title: 'Workspace - Antigravity', webSocketDebuggerUrl: ws },
+    { type: 'page', url: 'http://127.0.0.1:51077/c/0d15aee8-0f63-4bac-ac93-3fad7a00a0e5', title: '我的对话 - 反重力', webSocketDebuggerUrl: ws },
+    { type: 'page', url: 'http://127.0.0.1:51077/', title: '反重力', webSocketDebuggerUrl: ws },
     { type: 'page', url: 'https://127.0.0.1:44123/index.html', title: '127.0.0.1:44123', webSocketDebuggerUrl: ws },
     { type: 'page', url: 'vscode-file://vscode-app/c:/antigravity/workbench.html', title: 'Workbench', webSocketDebuggerUrl: ws },
     { type: 'page', url: 'app://antigravity/main.html', title: 'Main', webSocketDebuggerUrl: ws },
@@ -237,6 +239,7 @@ test('cdp-transport target filtering matches Antigravity renderer rules accurate
     { type: 'page', url: 'https://127.0.0.1:44123/api/health', title: 'Antigravity', webSocketDebuggerUrl: ws },
     { type: 'page', url: 'https://127.0.0.1:44123/launchpad.html', title: 'Antigravity', webSocketDebuggerUrl: ws },
     { type: 'page', url: 'https://127.0.0.1:44123/', title: 'Launchpad', webSocketDebuggerUrl: ws },
+    { type: 'page', url: 'http://127.0.0.1:3000/', title: 'My Local Dev App', webSocketDebuggerUrl: ws },
     { type: 'page', url: 'https://example.com/', title: 'Antigravity', webSocketDebuggerUrl: ws },
   ];
   for (const t of excluded) {

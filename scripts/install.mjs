@@ -291,6 +291,138 @@ export function verifyInstalledPayload(pluginDir) {
 }
 
 /**
+ * Inspects whether Antigravity's DevToolsActivePort file currently exists and contains a valid port.
+ */
+export function inspectDevToolsPort({ platform = process.platform, env = process.env, homeDir = os.homedir() } = {}) {
+  let portFile;
+  if (platform === 'darwin') {
+    portFile = path.join(homeDir, 'Library', 'Application Support', 'Antigravity', 'DevToolsActivePort');
+  } else if (platform === 'win32') {
+    const appData = env?.APPDATA || path.join(homeDir, 'AppData', 'Roaming');
+    portFile = path.join(appData, 'Antigravity', 'DevToolsActivePort');
+  } else {
+    const configHome = env?.XDG_CONFIG_HOME || path.join(homeDir, '.config');
+    portFile = path.join(configHome, 'Antigravity', 'DevToolsActivePort');
+  }
+  try {
+    const raw = fs.readFileSync(portFile, 'utf8');
+    const first = (raw.split(/\r?\n/)[0] || '').trim();
+    const port = parseInt(first, 10);
+    if (Number.isInteger(port) && port >= 1 && port <= 65535) {
+      return { exists: true, port, portFile };
+    }
+  } catch {}
+  return { exists: false, port: null, portFile };
+}
+
+export function defaultWindowsShortcutCandidates(env = process.env, homeDir = os.homedir()) {
+  const appData = env?.APPDATA || path.join(homeDir, 'AppData', 'Roaming');
+  const candidates = [
+    path.join(homeDir, 'Desktop', 'Antigravity.lnk'),
+    path.join(appData, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Antigravity.lnk'),
+    path.join(appData, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Antigravity', 'Antigravity.lnk'),
+  ];
+  return candidates.filter((p) => fs.existsSync(p));
+}
+
+/**
+ * Safely ensures Windows Antigravity `.lnk` shortcuts include `--remote-debugging-port=0`
+ * so standalone users without Obsidian Prism get zero-touch Sidecar CDP injection.
+ * Never touches `app.asar` and never kills or restarts `Antigravity.exe`.
+ */
+export function ensureWindowsCdpShortcuts({
+  dryRun = false,
+  shortcutPaths = null,
+  dataDir = null,
+  platform = process.platform,
+} = {}) {
+  if (platform !== 'win32') {
+    return { supported: false, checked: 0, alreadyConfigured: [], patched: [], skipped: [] };
+  }
+  const paths = Array.isArray(shortcutPaths)
+    ? shortcutPaths.filter((p) => typeof p === 'string' && fs.existsSync(p))
+    : defaultWindowsShortcutCandidates();
+
+  if (paths.length === 0) {
+    return { supported: true, checked: 0, alreadyConfigured: [], patched: [], skipped: [] };
+  }
+
+  const psScript = [
+    '$ErrorActionPreference = "Stop"',
+    '$paths = $env:AG_WE_LNK_PATHS -split "\\|"',
+    '$dry = $env:AG_WE_LNK_DRY -eq "1"',
+    '$shell = New-Object -ComObject WScript.Shell',
+    '$already = @(); $patched = @(); $skipped = @()',
+    'foreach ($p in $paths) {',
+    '  if (-not $p -or -not (Test-Path $p)) { continue }',
+    '  try {',
+    '    $sc = $shell.CreateShortcut($p)',
+    '    $target = [string]$sc.TargetPath',
+    '    if ($target -notmatch "Antigravity\\.exe$") { $skipped += $p; continue }',
+    '    $args = [string]$sc.Arguments',
+    '    if ($args -match "--remote-debugging-port=") { $already += $p; continue }',
+    '    if (-not $dry) {',
+    '      $sc.Arguments = if ([string]::IsNullOrWhiteSpace($args)) { "--remote-debugging-port=0" } else { "$args --remote-debugging-port=0" }',
+    '      $sc.Save()',
+    '    }',
+    '    $patched += $p',
+    '  } catch {',
+    '    $skipped += $p',
+    '  }',
+    '}',
+    '[PSCustomObject]@{ alreadyConfigured = $already; patched = $patched; skipped = $skipped } | ConvertTo-Json -Compress',
+  ].join('\n');
+
+  try {
+    const out = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', psScript], {
+      encoding: 'utf8',
+      timeout: 15000,
+      windowsHide: true,
+      env: {
+        ...process.env,
+        AG_WE_LNK_PATHS: paths.join('|'),
+        AG_WE_LNK_DRY: dryRun ? '1' : '0',
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim();
+    const parsed = out ? JSON.parse(out) : {};
+    const toArr = (v) => (Array.isArray(v) ? v : (v ? [v] : []));
+    const alreadyConfigured = toArr(parsed.alreadyConfigured);
+    const patched = toArr(parsed.patched);
+    const skipped = toArr(parsed.skipped);
+
+    if (!dryRun && patched.length > 0) {
+      try {
+        const receiptDir = dataDir || path.join(os.homedir(), '.antigravity-wallpaper-engine');
+        ensureDir(receiptDir);
+        fs.writeFileSync(
+          path.join(receiptDir, '.patched-shortcuts.json'),
+          JSON.stringify({ patchedPaths: [...new Set([...alreadyConfigured, ...patched])], updatedAt: Date.now() }, null, 2),
+          'utf8',
+        );
+      } catch {}
+    }
+
+    return {
+      supported: true,
+      checked: paths.length,
+      alreadyConfigured,
+      patched,
+      skipped,
+    };
+  } catch (err) {
+    return {
+      supported: true,
+      checked: paths.length,
+      alreadyConfigured: [],
+      patched: [],
+      skipped: paths,
+      error: err?.message || String(err),
+    };
+  }
+}
+
+/**
  * Runs read-only AntigravitySuite coexistence check (`suite-sync.js --check`).
  */
 export function runSuiteCoexistenceCheck(suiteSyncPath = DEFAULT_SUITE_SYNC_PATH) {
@@ -348,6 +480,7 @@ export function installPlugin(options = {}) {
   const suiteSyncPath = options.suiteSyncPath ?? DEFAULT_SUITE_SYNC_PATH;
   const skipSuiteCheck = Boolean(options.skipSuiteCheck);
   const autoBuild = options.autoBuild !== false;
+  const patchShortcuts = Boolean(options.patchShortcuts);
 
   // Guard: targetDir must not be the source repo itself
   if (path.resolve(sourceDir).toLowerCase() === path.resolve(targetDir).toLowerCase()) {
@@ -434,6 +567,12 @@ export function installPlugin(options = {}) {
     ? { ran: false, ok: true, skippedReason: 'Skipped via --skip-suite-check' }
     : runSuiteCoexistenceCheck(suiteSyncPath);
 
+  // 7. Optional safe Windows shortcut CDP setup & read-only DevToolsActivePort probe
+  const shortcutCheck = patchShortcuts
+    ? ensureWindowsCdpShortcuts({ dryRun: false })
+    : { supported: process.platform === 'win32', checked: 0, alreadyConfigured: [], patched: [], skipped: [], disabled: true };
+  const cdpPortInfo = inspectDevToolsPort();
+
   const ok = zeroAgent.ok && payload.ok && asarUntouched && suiteCheck.ok;
 
   return {
@@ -450,6 +589,8 @@ export function installPlugin(options = {}) {
     asarBefore,
     asarAfter,
     suiteCheck,
+    shortcutCheck,
+    cdpPortInfo,
   };
 }
 
@@ -458,6 +599,7 @@ function parseArgs(argv) {
     json: false,
     forceBuild: false,
     skipSuiteCheck: false,
+    noPatchShortcuts: false,
     targetDir: null,
   };
   for (let i = 0; i < argv.length; i += 1) {
@@ -465,6 +607,7 @@ function parseArgs(argv) {
     if (a === '--json') opts.json = true;
     else if (a === '--build') opts.forceBuild = true;
     else if (a === '--skip-suite-check') opts.skipSuiteCheck = true;
+    else if (a === '--no-patch-shortcuts') opts.noPatchShortcuts = true;
     else if (a === '--target' && argv[i + 1]) {
       opts.targetDir = argv[i + 1];
       i += 1;
@@ -483,7 +626,10 @@ function formatBytes(bytes) {
 
 function runCli() {
   const opts = parseArgs(process.argv.slice(2));
-  const res = installPlugin(opts);
+  const res = installPlugin({
+    ...opts,
+    patchShortcuts: !opts.noPatchShortcuts && process.platform === 'win32',
+  });
 
   if (opts.json) {
     console.log(JSON.stringify(res, null, 2));
@@ -522,6 +668,21 @@ function runCli() {
     }
   } else {
     console.log(`[SKIP] AntigravitySuite Coexistence (${res.suiteCheck.skippedReason})`);
+  }
+
+  if (res.cdpPortInfo?.exists) {
+    console.log(`[PASS] Local CDP Port Active (port ${res.cdpPortInfo.port} via DevToolsActivePort)`);
+  } else {
+    console.log('[INFO] Local CDP Port not active yet (reopen Antigravity with --remote-debugging-port=0)');
+  }
+  if (res.shortcutCheck?.supported && !res.shortcutCheck.disabled) {
+    if (res.shortcutCheck.patched.length > 0) {
+      console.log(`[PASS] Auto-configured --remote-debugging-port=0 on ${res.shortcutCheck.patched.length} Windows shortcut(s)`);
+    } else if (res.shortcutCheck.alreadyConfigured.length > 0) {
+      console.log(`[PASS] Windows Antigravity shortcut(s) already configured (${res.shortcutCheck.alreadyConfigured.length} verified)`);
+    } else if (res.shortcutCheck.error) {
+      console.log(`[WARN] Shortcut check skipped: ${res.shortcutCheck.error}`);
+    }
   }
 
   console.log('');

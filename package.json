@@ -1,6 +1,6 @@
 {
   "name": "aether-antigravity",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Aether — Native Wallpaper Engine & iOS Liquid Glass plugin for Antigravity Desktop (zero-ASAR CDP sidecar, Steam Workshop Video/WebWallGL Scene/Web wallpapers, adaptive DOM compat guard, online hot-updater, and Windows WASAPI/SMTC bridge with zero agent token cost).",
   "type": "module",
   "license": "MIT",
@@ -31,6 +31,7 @@
     "build": "node scripts/build-client.mjs",
     "start": "node sidecars/daemon/main.mjs",
     "install:plugin": "node scripts/install.mjs",
+    "pack:release": "node scripts/pack-release.mjs",
     "update": "node scripts/update.mjs",
     "update:check": "node scripts/update.mjs --check",
     "test": "node --test test/*.test.mjs",

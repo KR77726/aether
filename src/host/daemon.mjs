@@ -232,9 +232,17 @@ export class WallpaperEngineDaemon {
 
     const serviceLog = (msg) => this.log(msg, 'info', 'service');
     const makeSubLog = (tag) => (a, b) => {
+      const levels = ['debug', 'info', 'warn', 'error'];
       if (typeof b === 'string') {
-        const lvl = ['debug', 'info', 'warn', 'error'].includes(String(a).toLowerCase()) ? String(a).toLowerCase() : 'info';
-        this.log(lvl === String(a).toLowerCase() ? b : `${a}: ${b}`, lvl, tag);
+        const aLow = String(a).toLowerCase();
+        const bLow = b.toLowerCase();
+        if (levels.includes(aLow)) {
+          this.log(b, aLow, tag);
+        } else if (levels.includes(bLow)) {
+          this.log(String(a ?? ''), bLow, tag);
+        } else {
+          this.log(`${a}: ${b}`, 'info', tag);
+        }
       } else {
         this.log(String(a ?? ''), 'info', tag);
       }

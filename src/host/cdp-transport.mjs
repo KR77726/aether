@@ -9,6 +9,7 @@ const LAUNCHPAD_URL_RE = /\/launchpad(?:\.html)?(?:[?#]|$)/i;
 const SWARM_BOARD_RE = /swarm--swarm_board-\d+/i;
 const LOOPBACK_HTTP_RE = /^(https?):\/\/(127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(\/[^?#]*)?(?:[?#]|$)/i;
 const EXCLUDED_LOOPBACK_PATH_RE = /^\/(?:viewer|sandbox|stream|api|scene-live|scene-files)(?:\/|$)/i;
+const ANTIGRAVITY_SPA_ROUTE_RE = /^\/(?:c\/[0-9a-f-]{8,}|settings-standalone(?:\/|$)|workbench(?:\/|$))/i;
 const SENSITIVE_URL_QUERY_RE =
   /([?&](?:token|auth|signature|key|secret|csrf|_workstationAccessToken|_cloudshellAccessToken)=)[^&\s#"']+/gi;
 
@@ -105,11 +106,11 @@ export function isEligibleTarget(target) {
   const pathname = (m[3] || '/').toLowerCase();
   if (EXCLUDED_LOOPBACK_PATH_RE.test(pathname)) return false;
 
-  if (/\bantigravity\b/i.test(title)) return true;
+  if (/\bantigravity\b|反重力/i.test(title)) return true;
   if (!title || /^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?/i.test(title)) {
     return true;
   }
-  if (/workbench/i.test(pathname)) return true;
+  if (/workbench/i.test(pathname) || ANTIGRAVITY_SPA_ROUTE_RE.test(pathname)) return true;
   return false;
 }
 

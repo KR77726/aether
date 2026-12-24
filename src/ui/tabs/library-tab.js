@@ -14,7 +14,7 @@ import {
 } from '../utils.js';
 
 const TYPE_FILTERS = ['all', 'video', 'scene', 'web', 'image', 'upload'];
-const ACCEPT_EXTS = '.mp4,.webm,.jpg,.jpeg,.png,.webp,.gif,.avif';
+const ACCEPT_EXTS = '.mp4,.webm,.mov,.mkv,.m4v,.jpg,.jpeg,.png,.webp,.gif,.avif,.bmp';
 
 function resolvePreviewUrl(api, url) {
   if (!url) return '';
@@ -174,7 +174,7 @@ export function createLibraryTab(ctx, { notify } = {}) {
 
   const uploadStatusText = el('div', {
     class: 'ag-we-row-hint',
-    text: '支持 MP4 / WebM / JPG / PNG / WebP / GIF / AVIF，拖放或点击上传',
+    text: '支持 MP4 / WebM / MOV / MKV / JPG / PNG / WebP / GIF / AVIF，拖放或点击上传',
   });
   const uploadProgressFill = el('div', { class: 'ag-we-progress-fill' });
   const uploadProgressWrap = el('div', {
@@ -250,7 +250,7 @@ export function createLibraryTab(ctx, { notify } = {}) {
       setTimeout(() => {
         uploadProgressWrap.style.display = 'none';
         uploadProgressFill.style.width = '0%';
-        uploadStatusText.textContent = '支持 MP4 / WebM / JPG / PNG / WebP / GIF / AVIF，拖放或点击上传';
+        uploadStatusText.textContent = '支持 MP4 / WebM / MOV / MKV / JPG / PNG / WebP / GIF / AVIF，拖放或点击上传';
       }, 900);
     }
   }

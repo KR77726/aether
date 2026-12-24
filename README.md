@@ -3,7 +3,7 @@
   <h1>Aether</h1>
   <p><strong>面向 Antigravity Desktop 的原生动态壁纸引擎与 iOS 液态玻璃视觉套件</strong></p>
   <p>
-    <a href="https://github.com/KR77726/aether/releases"><img src="https://img.shields.io/badge/release-v1.1.1-38bdf8?style=flat-square" alt="Release v1.1.1" /></a>
+    <a href="https://github.com/KR77726/aether/releases"><img src="https://img.shields.io/badge/release-v1.2.0-38bdf8?style=flat-square" alt="Release v1.2.0" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-818cf8?style=flat-square" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/node-%3E%3D22.0.0-34d399?style=flat-square" alt="Node >= 22" />
     <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-6366f1?style=flat-square" alt="Platform" />
@@ -64,13 +64,13 @@
   - **Scene 场景壁纸（WebWallGL）**：通过独立本地回环 Media Origin 服务 `scene.pkg` / 散装资源，实时 WebGL 渲染；具备大包传输感知动态超时、心跳自愈、GPU 首帧缓存与四级自动降级链（`Live 实时渲染 → 内嵌 MP4 → GPU 截帧 → 静态预览图`）。
   - **Web 网页壁纸**：独立回环源沙箱隔离，自动注入 Wallpaper Engine API Shim、`crossorigin="anonymous"` 重写与按壁纸持久化保存的 `__we-storage`。
 - **深浅双色自适应液态玻璃**：
-  - 深色模式采用通透暗幕 + 无框清晰正文；浅色模式自动切换**珠光白柔雾幕**与白底代码芯片，即使使用深色系动态壁纸也能保证文字锐利清晰。
-  - 完整适配对话页、首页、侧边栏、右侧辅助栏、原生设置弹窗与 Context Viewer「上下文汇总」动态磨砂视图，自动避让内置浏览器渲染洞 (`[data-has-browser-hole="true"]`)。
+  - 深色模式采用通透暗幕 + 无框清晰正文；浅色模式在 `v1.2.0` 修复了阅读区柔雾层优先级并全面增强珠光白柔雾幕、首页/侧栏文字对比度与浅色设置卡片，即使搭配深色系动态壁纸文字也更加清晰。
+  - 完整适配 **Antigravity v2.43.0+** 的新版内嵌侧边分栏 (`[data-side-panel-body]`)、最大化覆盖态页签 (`[data-split-overlaid="true"]`)、原生设置弹窗，以及 `AGY-Context / Context Viewer v1.1.3` 的「上下文汇总 / 数据洞察 / 社区广场」动态磨砂全屏视图，自动避让内置浏览器渲染洞 (`[data-has-browser-hole="true"]`)。
 - **极速冷启与低 GPU 开销**：Sidecar 异步非阻塞启动、签名校验磁盘库存缓存、控制面板首次点击才懒挂载（关闭状态下 `0` 离屏模糊卡片），活跃 GPU `backdrop-filter` 合成层压至最低。
 - **智能省电暂停与自动轮播**：支持窗口隐藏、失焦、电池供电与 Windows 原生 Win32/DWM Z-Order 窗口遮挡自动暂停；支持按全部、收藏、自定义分组或 Steam 播放列表顺序/不重复随机轮播。
 - **原生 Windows 音频频谱、正在播放与壁纸属性**：免配置 C# 原生助手（首次自动调用系统自带 `.NET 4.x csc.exe` 编译并 SHA-256 缓存），提供 **WASAPI Loopback 64 频段音频频谱**（严格受控于交互模式与开关，关闭即零采集）与 **Windows GSMTC 正在播放 / 封面 / 播放控制**，并支持动态解析与热更新壁纸 `project.json` 自定义属性。
-- **Antigravity 版本自适应与在线热更新**：内置宿主版本探测与自适应 DOM 兼容自愈护栏（自动识别新版引入的全屏不透明遮挡容器）；支持通过 GitHub Releases 一键检查与安全校验热更新（`3 秒内无感刷新`，无需重启 Antigravity）。
-- **多插件和谐共存**：与 `antigravity2-cn`、`antigravity-context-viewer`、`obsidian-prism` 采用完全独立命名空间（`#ag-we-*` / `data-ag-we-*`），标题栏入口原生内联排布零遮挡。
+- **Antigravity 版本自适应与在线热更新**：内置宿主版本探测与 SPA 路由感知 DOM 兼容自愈护栏（自动识别并穿透新版引入的全屏不透明遮挡容器）；支持通过 GitHub Releases（附带预构建包与 `SHA256SUMS.txt` 校验）一键无感热更新（`3 秒内自动刷新`，无需重启 Antigravity）。
+- **多插件和谐共存**：与 `antigravity2-cn`（含中文窗口标题）、`AGY-Context (context-viewer v1.1.3)`、`obsidian-prism v1.1.2` 采用完全独立命名空间（`#ag-we-*` / `data-ag-we-*`），并在系统诊断中自动提示双壁纸并发冲突。
 
 ---
 
@@ -122,12 +122,12 @@ npm run build
 npm run install:plugin
 ```
 
-#### 3. 确保 Antigravity 开启本地 CDP 参数
-- 右键桌面或开始菜单的 **Antigravity** 快捷方式 → **属性** → 在「目标 (T)」末尾追加空格和 `--remote-debugging-port=0`，例如：
+#### 3. 确认 Antigravity 开启本地 CDP 参数（Windows 已自动配置）
+- 执行 `npm run install:plugin` 时，安装器会自动检测桌面与开始菜单中的 `Antigravity.lnk` 快捷方式，并安全追加 `--remote-debugging-port=0`（不触碰 `app.asar`，不强杀或重启进程；如需关闭此行为可附加 `--no-patch-shortcuts`）。
+- 如果你是首次添加该参数，**下次重新打开 Antigravity** 时即自动生效；也支持手动在快捷方式「目标 (T)」末尾追加：
   ```text
   "%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe" --remote-debugging-port=0
   ```
-- 若本机已安装 `AntigravitySuite` 等工具链，通常已自动守护该参数，无需重复配置。
 - 可选安装 FFmpeg：`winget install Gyan.FFmpeg`（安装后重启终端或 Sidecar 即可启用帧率上限转码）。
 
 #### 4. 在 Antigravity 中启用 Aether
@@ -215,10 +215,10 @@ node sidecars/daemon/main.mjs --teardown
 
 ## 当前不足与已知限制
 
-为方便评估与社区共建，以下如实列出目前版本（`v1.1.1`）的不足之处与计划改进方向：
+为方便评估与社区共建，以下如实列出目前版本（`v1.2.0`）的不足之处与计划改进方向：
 
 1. **浅色模式（Light Mode）观感仍在持续打磨中**：
-   - 目前主推并深度调优的是**深色模式**；浅色模式虽已内置珠光白柔雾自适应机制，但在面对极暗或高饱和复杂动态壁纸时，文字对比度与玻璃层次感可能仍不够理想，后续版本会继续优化浅色视觉体验（也欢迎各位大佬提出更优的浅色配色/滤镜建议）。
+   - 虽然 `v1.2.0` 已修复浅色阅读区柔雾保护并加强了深色文字与设置页卡片对比度，但目前主推且最精致的仍是**深色模式**；在极暗或极高饱和度动态壁纸下浅色模式仍可继续打磨，欢迎各位大佬提建议。
 2. **非 Windows 平台能力尚不完整**：
    - WASAPI 音频频谱、Windows GSMTC「正在播放」与 Win32/DWM Z-Order 窗口遮挡暂停目前仅实现了 Windows 原生 C# 助手；macOS（CoreAudio / MediaRemote / CGWindowList）与 Linux（PipeWire/PulseAudio / MPRIS / X11-Wayland）原生桥接尚未实现，当前会自动优雅降级，不影响壁纸播放与液态玻璃主功能。
 3. **依赖本地 CDP 调试端口**：
@@ -254,7 +254,7 @@ aether/
 │   └── ui/                     # 深/浅色液态玻璃引擎、自适应 DOM 兼容护栏、低开销触发器与五标签控制面板
 ├── scripts/                    # 客户端打包器、安装校验器、在线更新 CLI 与 12 阶段 E2E 验证器
 ├── docs/screenshots/           # README 展示效果图
-└── test/                       # Node 内置自动化单元测试（46 项）
+└── test/                       # Node 内置自动化单元测试（50 项）
 ```
 
 ---

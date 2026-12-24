@@ -106,6 +106,7 @@ export function createTriggerController({ onTogglePanel, onTogglePeek, getState 
       host.querySelector('#ag-prism-theme-toggle') ||
       host.querySelector('[data-testid="ag-prism-dock-trigger"]') ||
       host.querySelector('[data-testid="toggle-aux-sidebar"]') ||
+      host.querySelector('[data-testid="toggle-overview-panel"]') ||
       null;
     return !ref || btn.nextElementSibling === ref;
   }
@@ -142,6 +143,7 @@ export function createTriggerController({ onTogglePanel, onTogglePeek, getState 
           host.querySelector('#ag-prism-theme-toggle') ||
           host.querySelector('[data-testid="ag-prism-dock-trigger"]') ||
           host.querySelector('[data-testid="toggle-aux-sidebar"]') ||
+          host.querySelector('[data-testid="toggle-overview-panel"]') ||
           null;
         if (ref && ref.parentElement === host) host.insertBefore(btn, ref);
         else host.appendChild(btn);

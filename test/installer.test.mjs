@@ -9,6 +9,8 @@ import {
   verifyZeroAgentOverhead,
   verifyInstalledPayload,
   runSuiteCoexistenceCheck,
+  inspectDevToolsPort,
+  ensureWindowsCdpShortcuts,
   SYNC_FILES,
   SYNC_DIRS,
   FORBIDDEN_AGENT_ENTRIES,
@@ -155,4 +157,24 @@ test('runSuiteCoexistenceCheck handles missing suite script cleanly', () => {
   const res = runSuiteCoexistenceCheck(path.join(os.tmpdir(), 'nonexistent-suite-sync.js'));
   assert.equal(res.ran, false);
   assert.equal(res.ok, true);
+});
+
+test('inspectDevToolsPort parses valid port file and ensureWindowsCdpShortcuts skips cleanly on non-win32/empty', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'agwe-dtp-test-'));
+  try {
+    const agDir = path.join(tmp, 'Antigravity');
+    fs.mkdirSync(agDir, { recursive: true });
+    fs.writeFileSync(path.join(agDir, 'DevToolsActivePort'), '61160\n/devtools/browser/abc\n', 'utf8');
+    const info = inspectDevToolsPort({ platform: 'win32', env: { APPDATA: tmp }, homeDir: tmp });
+    assert.equal(info.exists, true);
+    assert.equal(info.port, 61160);
+
+    const nonWin = ensureWindowsCdpShortcuts({ platform: 'darwin' });
+    assert.equal(nonWin.supported, false);
+    const emptyWin = ensureWindowsCdpShortcuts({ platform: 'win32', shortcutPaths: [] });
+    assert.equal(emptyWin.supported, true);
+    assert.equal(emptyWin.checked, 0);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });

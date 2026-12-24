@@ -5,10 +5,12 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { parseHostVersion, createCompatGuard } from '../src/ui/compat-guard.js';
+import { formatDiagTime } from '../src/ui/tabs/system-tab.js';
 import {
   parseSemver,
   compareSemver,
   parseRepoSlug,
+  parseSha256Sums,
   createUpdaterService,
 } from '../src/host/updater.mjs';
 
@@ -81,4 +83,58 @@ test('createCompatGuard runs safely in headless/minimal environments and cleans 
   assert.equal(rep.totalAnchors, 5);
   assert.equal(rep.autoHealedCount, 0);
   guard.destroy();
+});
+
+test('parseSha256Sums matches exact release asset checksum and updater reads live plugin.json version', async () => {
+  const sumText = [
+    '# SHA256 checksums',
+    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  aether-v1.2.0.tar.gz',
+    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb *other.tar.gz',
+  ].join('\n');
+  assert.equal(parseSha256Sums(sumText, 'aether-v1.2.0.tar.gz'), 'a'.repeat(64));
+  assert.equal(parseSha256Sums(sumText, 'other.tar.gz'), 'b'.repeat(64));
+  assert.equal(parseSha256Sums(sumText, 'missing.tar.gz'), '');
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aether-upd-ver-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'plugin.json'), JSON.stringify({ name: 'aether', version: '1.2.0' }));
+    fs.writeFileSync(path.join(tmp, 'package.json'), JSON.stringify({ name: 'aether', version: '1.2.0' }));
+    const mockFetch = async () => ({
+      ok: true,
+      status: 200,
+      async json() {
+        return {
+          tag_name: 'v1.2.0',
+          html_url: 'https://github.com/demo/aether/releases/tag/v1.2.0',
+          assets: [
+            { name: 'aether-v1.2.0.tar.gz', browser_download_url: 'https://example.invalid/aether-v1.2.0.tar.gz' },
+            { name: 'SHA256SUMS.txt', browser_download_url: 'https://example.invalid/SHA256SUMS.txt' },
+          ],
+        };
+      },
+    });
+    // Start with stale constructor currentVersion 1.1.1 while plugin.json on disk is already 1.2.0
+    const svc = createUpdaterService({
+      pluginRoot: tmp,
+      currentVersion: '1.1.1',
+      repoOverride: 'demo/aether',
+      fetchImpl: mockFetch,
+    });
+    const st = await svc.checkForUpdate({ force: true });
+    assert.equal(st.currentVersion, '1.2.0');
+    assert.equal(st.updateAvailable, false);
+    assert.equal(st.status, 'up_to_date');
+    assert.equal(st.assetName, 'aether-v1.2.0.tar.gz');
+    assert.equal(st.checksumsUrl, 'https://example.invalid/SHA256SUMS.txt');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('formatDiagTime formats Unix epoch ms and ISO strings cleanly into HH:MM:SS', () => {
+  const fixed = Date.UTC(2026, 11, 24, 0, 29, 15);
+  const formatted = formatDiagTime(fixed);
+  assert.match(formatted, /^\d{2}:\d{2}:\d{2}$/);
+  assert.equal(formatDiagTime('2026-12-24T08:29:15.123Z'), '08:29:15');
+  assert.equal(formatDiagTime(''), '--:--:--');
 });

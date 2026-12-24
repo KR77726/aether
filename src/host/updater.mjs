@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
+import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
 const CHECK_CACHE_MS = 30_000;
@@ -24,6 +25,7 @@ const MANAGED_SYNC_FILES = [
   'plugin.json',
   'package.json',
   'README.md',
+  'README.en.md',
   'LICENSE',
   'THIRD_PARTY_NOTICES.md',
   'assets/logo.png',
@@ -77,20 +79,54 @@ export function readRepoFromPackage(pluginRoot) {
   }
 }
 
+function sha256Buffer(buf) {
+  return crypto.createHash('sha256').update(buf).digest('hex');
+}
+
+function fileContentChanged(src, dst) {
+  try {
+    if (!fs.existsSync(dst)) return true;
+    const a = fs.readFileSync(src);
+    const b = fs.readFileSync(dst);
+    return !a.equals(b);
+  } catch {
+    return true;
+  }
+}
+
+export function parseSha256Sums(text, assetName) {
+  if (typeof text !== 'string' || !text.trim()) return '';
+  const target = String(assetName || '').trim().toLowerCase();
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const m = /^([a-fA-F0-9]{64})\s+\*?(.+)$/.exec(line);
+    if (!m) continue;
+    const name = path.basename(m[2].trim()).toLowerCase();
+    if (!target || name === target) return m[1].toLowerCase();
+  }
+  return '';
+}
+
 function copyDirInPlace(srcDir, dstDir) {
-  if (!fs.existsSync(srcDir)) return;
+  let changed = false;
+  if (!fs.existsSync(srcDir)) return changed;
   fs.mkdirSync(dstDir, { recursive: true });
   for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
     if (entry.name === '.DS_Store' || entry.name === 'Thumbs.db') continue;
     const src = path.join(srcDir, entry.name);
     const dst = path.join(dstDir, entry.name);
     if (entry.isDirectory()) {
-      copyDirInPlace(src, dst);
+      if (copyDirInPlace(src, dst)) changed = true;
     } else if (entry.isFile()) {
       fs.mkdirSync(path.dirname(dst), { recursive: true });
-      fs.copyFileSync(src, dst);
+      if (fileContentChanged(src, dst)) {
+        fs.copyFileSync(src, dst);
+        changed = true;
+      }
     }
   }
+  return changed;
 }
 
 function findExtractedRoot(extractDir) {
@@ -116,15 +152,18 @@ export function createUpdaterService({
 } = {}) {
   const resolvedRoot = path.resolve(pluginRoot || process.cwd());
   const configuredRepo = parseRepoSlug(repoOverride || env?.AG_WE_UPDATE_REPO || '') || readRepoFromPackage(resolvedRoot);
+  let activeVersion = String(currentVersion || '1.0.0');
 
   let lastStatus = {
     ok: true,
-    currentVersion: String(currentVersion || '1.0.0'),
+    currentVersion: activeVersion,
     latestVersion: null,
     updateAvailable: false,
     repo: configuredRepo,
     releaseUrl: configuredRepo ? `https://github.com/${configuredRepo}/releases` : '',
     tarballUrl: '',
+    assetName: '',
+    checksumsUrl: '',
     releaseNotes: '',
     publishedAt: '',
     checkedAt: 0,
@@ -136,15 +175,27 @@ export function createUpdaterService({
   let inFlightCheck = null;
   let applying = false;
 
+  function readInstalledVersion() {
+    try {
+      const m = JSON.parse(fs.readFileSync(path.join(resolvedRoot, 'plugin.json'), 'utf8'));
+      if (m && typeof m.version === 'string' && m.version.trim()) {
+        return m.version.trim();
+      }
+    } catch {}
+    return activeVersion;
+  }
+
   function getStatus() {
     return { ...lastStatus };
   }
 
   async function checkForUpdate({ force = false } = {}) {
+    activeVersion = readInstalledVersion();
     if (!configuredRepo) {
       lastStatus = {
         ...lastStatus,
         ok: true,
+        currentVersion: activeVersion,
         status: 'unconfigured',
         checkedAt: Date.now(),
       };
@@ -158,7 +209,7 @@ export function createUpdaterService({
 
     const task = (async () => {
       if (typeof fetchImpl !== 'function') {
-        lastStatus = { ...lastStatus, ok: false, status: 'error', hint: '当前运行环境不支持在线请求', checkedAt: Date.now() };
+        lastStatus = { ...lastStatus, ok: false, currentVersion: activeVersion, status: 'error', hint: '当前运行环境不支持在线请求', checkedAt: Date.now() };
         return getStatus();
       }
       try {
@@ -166,7 +217,7 @@ export function createUpdaterService({
         const res = await fetchImpl(apiUrl, {
           headers: {
             Accept: 'application/vnd.github+json',
-            'User-Agent': `Aether-Antigravity/${currentVersion}`,
+            'User-Agent': `Aether-Antigravity/${activeVersion}`,
           },
           signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
         });
@@ -175,7 +226,8 @@ export function createUpdaterService({
             ...lastStatus,
             ok: true,
             status: 'up_to_date',
-            latestVersion: String(currentVersion),
+            currentVersion: activeVersion,
+            latestVersion: activeVersion,
             updateAvailable: false,
             checkedAt: Date.now(),
             hint: '仓库尚未发布 Release，当前已是本地最新版本',
@@ -188,34 +240,39 @@ export function createUpdaterService({
         const rel = await res.json();
         const tag = String(rel?.tag_name || '').trim();
         const latest = tag.replace(/^v/i, '') || null;
-        const cmp = latest ? compareSemver(latest, currentVersion) : 0;
+        const cmp = latest ? compareSemver(latest, activeVersion) : 0;
         const updateAvailable = cmp > 0;
-        const releaseAsset = Array.isArray(rel?.assets)
-          ? rel.assets.find((a) => /\.tar\.gz$|\.tgz$/i.test(String(a?.name || '')) && a?.browser_download_url)
+        const assets = Array.isArray(rel?.assets) ? rel.assets : [];
+        const releaseAsset = assets.find((a) => /\.tar\.gz$|\.tgz$/i.test(String(a?.name || '')) && a?.browser_download_url) || null;
+        const checksumsAsset = releaseAsset
+          ? (assets.find((a) => /^sha256sums(?:\.txt)?$/i.test(String(a?.name || '')) && a?.browser_download_url) || null)
           : null;
 
         lastStatus = {
           ok: true,
-          currentVersion: String(currentVersion),
+          currentVersion: activeVersion,
           latestVersion: latest,
           updateAvailable,
           repo: configuredRepo,
           releaseUrl: String(rel?.html_url || `https://github.com/${configuredRepo}/releases`),
           tarballUrl: String(releaseAsset?.browser_download_url || rel?.tarball_url || ''),
+          assetName: String(releaseAsset?.name || ''),
+          checksumsUrl: String(checksumsAsset?.browser_download_url || ''),
           releaseNotes: String(rel?.body || '').slice(0, 600),
           publishedAt: String(rel?.published_at || ''),
           checkedAt: Date.now(),
           status: updateAvailable ? 'update_available' : 'up_to_date',
           hint: updateAvailable
-            ? `发现新版本 v${latest}（当前 v${currentVersion}），支持在线热更新`
-            : `已是最新版本 v${currentVersion}`,
+            ? `发现新版本 v${latest}（当前 v${activeVersion}），支持在线热更新`
+            : `已是最新版本 v${activeVersion}`,
         };
-        onLog(`Update check (${configuredRepo}): current=${currentVersion}, latest=${latest || 'none'}, available=${updateAvailable}`, 'info');
+        onLog(`Update check (${configuredRepo}): current=${activeVersion}, latest=${latest || 'none'}, available=${updateAvailable}`, 'info');
         return getStatus();
       } catch (err) {
         lastStatus = {
           ...lastStatus,
           ok: false,
+          currentVersion: activeVersion,
           status: 'error',
           checkedAt: Date.now(),
           hint: `检查更新失败：${err?.message || err}`,
@@ -253,7 +310,7 @@ export function createUpdaterService({
       fs.mkdirSync(extractDir, { recursive: true });
 
       const res = await fetchImpl(st.tarballUrl, {
-        headers: { 'User-Agent': `Aether-Antigravity/${currentVersion}` },
+        headers: { 'User-Agent': `Aether-Antigravity/${activeVersion}` },
         redirect: 'follow',
         signal: AbortSignal.timeout(45_000),
       });
@@ -262,6 +319,29 @@ export function createUpdaterService({
       }
       const buf = Buffer.from(await res.arrayBuffer());
       if (buf.length < 1024) throw new Error('Downloaded archive is unexpectedly small');
+
+      // Verify SHA-256 checksum when Release provides SHA256SUMS.txt alongside the release asset
+      let sha256Verified = false;
+      if (st.checksumsUrl && st.assetName) {
+        const sumRes = await fetchImpl(st.checksumsUrl, {
+          headers: { 'User-Agent': `Aether-Antigravity/${activeVersion}` },
+          redirect: 'follow',
+          signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+        });
+        if (!sumRes.ok) {
+          throw new Error(`Failed to fetch SHA256SUMS.txt (HTTP ${sumRes.status})`);
+        }
+        const expected = parseSha256Sums(await sumRes.text(), st.assetName);
+        if (!expected) {
+          throw new Error(`Checksum entry missing for ${st.assetName}`);
+        }
+        const actual = sha256Buffer(buf);
+        if (actual !== expected) {
+          throw new Error(`SHA-256 mismatch (expected ${expected.slice(0, 12)}..., got ${actual.slice(0, 12)}...)`);
+        }
+        sha256Verified = true;
+      }
+
       fs.writeFileSync(tarFile, buf);
 
       execFileSync('tar', ['-xzf', tarFile, '-C', extractDir], {
@@ -273,12 +353,13 @@ export function createUpdaterService({
       const srcRoot = findExtractedRoot(extractDir);
       if (!srcRoot) throw new Error('Release archive missing plugin.json');
 
-      // Build client bundle if release tarball is source-only
+      // Build client bundle if release tarball is source-only (ensure ELECTRON_RUN_AS_NODE=1 when hosted in Antigravity Sidecar)
       const bundlePath = path.join(srcRoot, 'dist', 'client-bundle.js');
       const buildScript = path.join(srcRoot, 'scripts', 'build-client.mjs');
       if (!fs.existsSync(bundlePath) && fs.existsSync(buildScript)) {
         execFileSync(process.execPath, [buildScript], {
           cwd: srcRoot,
+          env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
           windowsHide: true,
           timeout: 30_000,
           stdio: ['ignore', 'pipe', 'pipe'],
@@ -291,23 +372,33 @@ export function createUpdaterService({
       new vm.Script(bundleCode, { filename: 'dist/client-bundle.js' });
 
       // In-place safe sync (Windows live-sidecar safe, zero ASAR touch)
+      let hostFilesChanged = false;
       for (const rel of MANAGED_SYNC_FILES) {
         const src = path.join(srcRoot, rel);
         if (fs.existsSync(src)) {
           const dst = path.join(resolvedRoot, rel);
           fs.mkdirSync(path.dirname(dst), { recursive: true });
-          fs.copyFileSync(src, dst);
+          if (fileContentChanged(src, dst)) {
+            fs.copyFileSync(src, dst);
+            if (rel.startsWith('sidecars/')) hostFilesChanged = true;
+          }
         }
       }
       for (const relDir of MANAGED_SYNC_DIRS) {
         const src = path.join(srcRoot, relDir);
         if (fs.existsSync(src)) {
-          copyDirInPlace(src, path.join(resolvedRoot, relDir));
+          const dirChanged = copyDirInPlace(src, path.join(resolvedRoot, relDir));
+          if (dirChanged && relDir !== 'src/webwallgl') hostFilesChanged = true;
         }
       }
 
       const nextManifest = JSON.parse(fs.readFileSync(path.join(resolvedRoot, 'plugin.json'), 'utf8'));
-      const newVer = String(nextManifest?.version || st.latestVersion || currentVersion);
+      const newVer = String(nextManifest?.version || st.latestVersion || activeVersion);
+      activeVersion = newVer;
+
+      const reloadHint = hostFilesChanged
+        ? `已更新至 v${newVer}${sha256Verified ? '（SHA-256 验签通过）' : ''}：界面将在 3 秒内自动无感刷新；含后台守护改进，可在插件管理关闭再开启 Aether 生效（无需重启 Antigravity）`
+        : `已热更新至 v${newVer}${sha256Verified ? '（SHA-256 验签通过）' : ''}（客户端将在 3 秒内自动无感刷新，无需重启 Antigravity）`;
 
       lastStatus = {
         ...lastStatus,
@@ -316,11 +407,11 @@ export function createUpdaterService({
         latestVersion: newVer,
         updateAvailable: false,
         status: 'updated',
-        hint: `已热更新至 v${newVer}（客户端将在 3 秒内自动无感刷新，无需重启 Antigravity）`,
+        hint: reloadHint,
       };
-      onLog(`Applied verified update -> v${newVer}`, 'info');
+      onLog(`Applied verified update -> v${newVer} (sha256=${sha256Verified}, hostChanged=${hostFilesChanged})`, 'info');
       try { await onUpdated(newVer); } catch { /* ignore */ }
-      return { ok: true, version: newVer, hint: lastStatus.hint };
+      return { ok: true, version: newVer, sha256Verified, hostFilesChanged, hint: lastStatus.hint };
     } catch (err) {
       const msg = err?.message || String(err);
       onLog(`Apply update failed: ${msg}`, 'error');

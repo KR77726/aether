@@ -12,6 +12,36 @@ import {
   createSectionCard,
 } from '../utils.js';
 
+export function formatDiagTime(ts) {
+  if (ts === null || ts === undefined || ts === '') return '--:--:--';
+  if (typeof ts === 'number' && Number.isFinite(ts)) {
+    const d = new Date(ts);
+    if (!Number.isNaN(d.getTime())) {
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      const ss = String(d.getSeconds()).padStart(2, '0');
+      return `${hh}:${mm}:${ss}`;
+    }
+  }
+  const s = String(ts);
+  if (/^\d{10,15}$/.test(s)) return formatDiagTime(Number(s));
+  if (s.length >= 19 && (s[10] === 'T' || s[10] === ' ')) return s.slice(11, 19);
+  return s.slice(0, 8) || '--:--:--';
+}
+
+function formatDiagIso(ts) {
+  if (typeof ts === 'number' && Number.isFinite(ts)) {
+    const d = new Date(ts);
+    if (!Number.isNaN(d.getTime())) return d.toISOString();
+  }
+  const s = String(ts || '');
+  if (/^\d{10,15}$/.test(s)) {
+    const d = new Date(Number(s));
+    if (!Number.isNaN(d.getTime())) return d.toISOString();
+  }
+  return s;
+}
+
 export function createSystemTab(ctx, { notify } = {}) {
   let lastState = null;
   let healthData = null;
@@ -234,7 +264,7 @@ export function createSystemTab(ctx, { notify } = {}) {
     class: 'ag-we-btn ag-we-btn-xs',
     onClick: async () => {
       const text = diagLines
-        .map((l) => `[${l.ts || ''}] [${(l.level || 'info').toUpperCase()}] [${l.tag || 'agwe'}] ${l.msg || ''}`)
+        .map((l) => `[${formatDiagIso(l.ts)}] [${(l.level || 'info').toUpperCase()}] [${l.tag || 'agwe'}] ${l.msg || ''}`)
         .join('\n') || '(无日志)';
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -321,12 +351,21 @@ export function createSystemTab(ctx, { notify } = {}) {
 
   function renderCoexistence() {
     clearChildren(coexistList);
+    const prismVer = document.documentElement.getAttribute('data-ag-prism') || '';
     const hasPrism = Boolean(
+      prismVer ||
       document.documentElement.hasAttribute('data-ag-cs-style') ||
       document.getElementById('ag-prism-theme-toggle') ||
       document.getElementById('ag-prism-overlay-portal'),
     );
-    const hasCtxMeter = Boolean(document.getElementById('ag-context-meter-radial-host'));
+    const prismWpConflict = Boolean(
+      document.documentElement.getAttribute('data-ag-prism-wallpaper') === '1' ||
+      document.documentElement.getAttribute('data-ag-prism-wallpaper') === 'on',
+    );
+    const hasCtxMeter = Boolean(
+      document.getElementById('ag-context-meter-radial-host') ||
+      document.documentElement.getAttribute('data-ag-plugin-enabled') === 'true',
+    );
 
     const rows = [
       {
@@ -336,12 +375,16 @@ export function createSystemTab(ctx, { notify } = {}) {
       },
       {
         title: 'Obsidian Prism 主题共存',
-        badge: hasPrism ? '已共存 (独立命名空间)' : '未安装 / 独立运行',
-        cls: hasPrism ? 'is-ok' : 'is-accent',
+        badge: prismWpConflict
+          ? '检测到 Prism 壁纸同开（建议关闭其一）'
+          : hasPrism
+            ? `已共存${prismVer ? ` v${prismVer}` : ''} (独立命名空间)`
+            : '未安装 / 独立运行',
+        cls: prismWpConflict ? 'is-warn' : (hasPrism ? 'is-ok' : 'is-accent'),
       },
       {
-        title: 'Context Viewer 层级隔离',
-        badge: hasCtxMeter ? '已检测 (z-index 隔离)' : '安全隔离 (9980 < 2.1B)',
+        title: 'AGY-Context / Context Viewer',
+        badge: hasCtxMeter ? '已适配 (主页/洞察/社区广场)' : '安全隔离 (z-index 9980)',
         cls: 'is-ok',
       },
       {
@@ -373,7 +416,7 @@ export function createSystemTab(ctx, { notify } = {}) {
     const tail = diagLines.slice(-80);
     for (let i = 0; i < tail.length; i += 1) {
       const entry = tail[i] || {};
-      const timeStr = entry.ts ? String(entry.ts).slice(11, 19) : '--:--:--';
+      const timeStr = formatDiagTime(entry.ts);
       frag.appendChild(el('div', {
         class: 'ag-we-log-line',
         dataset: { level: String(entry.level || 'info').toLowerCase() },

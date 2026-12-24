@@ -24,9 +24,17 @@ const SKIP_SELECTOR = [
   `#${DOM_IDS.PANEL_HOST}`,
   `#${DOM_IDS.TRIGGER}`,
   '#ag-prism-overlay-portal',
+  '#ag-prism-dock-host',
+  '#ag-prism-periodic-picker-root',
   '#ag-context-meter-radial-host',
   '#ag-profile-home-page',
   '#ag-context-insights-page',
+  '#ag-community-lounge-page',
+  '#ag-community-floating-card',
+  '#ag-sidebar-account-popover-host',
+  '#ag-sidebar-quota-portal-host',
+  '[data-side-panel-body]',
+  '[data-split-overlaid="true"]',
   '[role="dialog"]',
   '[role="alertdialog"]',
   '[role="menu"]',
@@ -81,6 +89,9 @@ export function createCompatGuard({ getEnabled = () => true, onReport = () => {}
   let destroyed = false;
   let bootTimer = 0;
   let healTimer = 0;
+  let origPushState = null;
+  let origReplaceState = null;
+  let patchedHistory = false;
   const markedNodes = new Set();
 
   let lastReport = {
@@ -127,8 +138,8 @@ export function createCompatGuard({ getEnabled = () => true, onReport = () => {}
       rootShell: has('.agy-shell, .agy-inset-shell, #root > div'),
       titlebar: has('[data-testid="pane-titlebar-toolbar"], [data-testid="title-menu-bar"]'),
       sidebar: has('aside.bg-sidebar, [role="navigation"], [data-testid="sidebar-split"]'),
-      mainCanvas: has('[data-main-content-body], .agy-sheet, main, [role="main"]'),
-      composer: has('.surface-composer-card, [data-testid="subagent-tab-composer"], textarea, [contenteditable="true"]'),
+      mainCanvas: has('[data-main-content-body], .agy-sheet, .agy-home, main, [role="main"]'),
+      composer: has('.surface-composer-card, [data-testid="subagent-tab-composer"], [data-testid="settings-main-scroller"], textarea, [contenteditable="true"]'),
     };
   }
 
@@ -220,7 +231,43 @@ export function createCompatGuard({ getEnabled = () => true, onReport = () => {}
   }
 
   function onNavEvent() {
-    scheduleCheck(450);
+    scheduleCheck(420);
+  }
+
+  function patchHistoryNavigation() {
+    if (patchedHistory || typeof history === 'undefined' || !history) return;
+    try {
+      if (typeof history.pushState === 'function') {
+        origPushState = history.pushState;
+        history.pushState = function patchedPushState(...args) {
+          const ret = origPushState.apply(this, args);
+          onNavEvent();
+          return ret;
+        };
+      }
+      if (typeof history.replaceState === 'function') {
+        origReplaceState = history.replaceState;
+        history.replaceState = function patchedReplaceState(...args) {
+          const ret = origReplaceState.apply(this, args);
+          onNavEvent();
+          return ret;
+        };
+      }
+      patchedHistory = Boolean(origPushState || origReplaceState);
+    } catch {
+      patchedHistory = false;
+    }
+  }
+
+  function restoreHistoryNavigation() {
+    if (!patchedHistory || typeof history === 'undefined' || !history) return;
+    try {
+      if (origPushState) history.pushState = origPushState;
+      if (origReplaceState) history.replaceState = origReplaceState;
+    } catch { /* ignore */ }
+    origPushState = null;
+    origReplaceState = null;
+    patchedHistory = false;
   }
 
   function start() {
@@ -229,6 +276,7 @@ export function createCompatGuard({ getEnabled = () => true, onReport = () => {}
       window.addEventListener('popstate', onNavEvent);
       window.addEventListener('hashchange', onNavEvent);
     }
+    patchHistoryNavigation();
     bootTimer = setTimeout(() => {
       bootTimer = 0;
       if (!destroyed) runCheck({ heal: true });
@@ -239,6 +287,7 @@ export function createCompatGuard({ getEnabled = () => true, onReport = () => {}
     destroyed = true;
     if (bootTimer) { clearTimeout(bootTimer); bootTimer = 0; }
     if (healTimer) { clearTimeout(healTimer); healTimer = 0; }
+    restoreHistoryNavigation();
     if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
       window.removeEventListener('popstate', onNavEvent);
       window.removeEventListener('hashchange', onNavEvent);

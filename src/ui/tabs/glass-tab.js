@@ -170,8 +170,8 @@ export function createGlassTab(ctx, { notify } = {}) {
       onInput: (v) => previewAndCommit({ glassSaturation: Number((v / 100).toFixed(2)), glassPresetId: 'custom' }),
     }),
     glassScrim: createSliderRow({
-      label: '壁纸暗幕压暗',
-      hint: '压低高亮动态背景，提升全局文字对比度',
+      label: '背景柔雾 / 暗幕浓度',
+      hint: '深色模式压暗高亮壁纸，浅色模式增厚珠光白柔雾，提升文字对比度',
       min: 0,
       max: 85,
       step: 1,

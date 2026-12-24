@@ -3,7 +3,7 @@
   <h1>Aether</h1>
   <p><strong>Native Wallpaper Engine &amp; iOS Liquid Glass Visual Suite for Antigravity Desktop</strong></p>
   <p>
-    <a href="https://github.com/KR77726/aether/releases"><img src="https://img.shields.io/badge/release-v1.1.1-38bdf8?style=flat-square" alt="Release v1.1.1" /></a>
+    <a href="https://github.com/KR77726/aether/releases"><img src="https://img.shields.io/badge/release-v1.2.0-38bdf8?style=flat-square" alt="Release v1.2.0" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-818cf8?style=flat-square" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/node-%3E%3D22.0.0-34d399?style=flat-square" alt="Node >= 22" />
     <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-6366f1?style=flat-square" alt="Platform" />
@@ -64,12 +64,12 @@
   - **Scene (WebWallGL)**: Served via an isolated loopback media origin with byte-progress dynamic timeout budgets, stall recovery, GPU frame capture, and a 4-tier automatic fallback chain (`Live WebGL → Embedded MP4 → GPU Frame → Preview`).
   - **Web**: Sandboxed loopback origin with Wallpaper Engine API shim injection, `crossorigin="anonymous"` rewriting, and persistent per-wallpaper `__we-storage`.
 - **Adaptive Dark & Light Liquid Glass**:
-  - Dark mode pairs open borderless typography with balanced scrim contrast; Light mode automatically switches to a luminous **pearl-white frosted veil** and light code chips so dark ink stays crisp even over dark-toned animated wallpapers.
-  - Styles conversation view, home dashboard, sidebars, native Settings dialogs, and Context Viewer full-page views while automatically yielding to native browser holes (`[data-has-browser-hole="true"]`).
+  - Dark mode pairs open borderless typography with balanced scrim contrast; `v1.2.0` fixes the reading-column veil specificity and boosts Light mode pearl-frost contrast across Home, sidebars, Settings dialogs, and code blocks.
+  - Fully supports **Antigravity v2.43.0+** inset side-panels (`[data-side-panel-body]`), maximized overlaid headers (`[data-split-overlaid="true"]`), native Settings dialogs, and `AGY-Context / Context Viewer v1.1.3` full-page views (`#ag-profile-home-page`, `#ag-context-insights-page`, `#ag-community-lounge-page`), while automatically yielding to native browser holes (`[data-has-browser-hole="true"]`).
 - **Fast Cold Boot & Minimal GPU Cost**: Non-blocking sidecar startup, signature-cached disk inventory, lazy-mounted control panel (`0` off-screen blurred cards when closed), and minimal active `backdrop-filter` compositor layers.
 - **Power Saving & Auto-Rotation**: Pauses automatically on window hidden, blur, battery discharge, and native Windows Win32/DWM occlusion; rotates sequentially or via non-repeating shuffle across All, Favorites, custom groups, or Steam playlists.
 - **Native Windows Audio Spectrum, Now Playing & Wallpaper Properties**: Stock `.NET 4.x csc.exe` compiled & SHA-256 cached C# helper providing **64-band WASAPI Loopback audio spectrum** (strictly gated; zero capture when off), **Windows GSMTC Now Playing / album artwork / playback controls**, and live editing of Wallpaper Engine `project.json` user properties.
-- **Host Version Resilience & Online Hot-Updates**: Built-in host version detection, adaptive DOM compatibility guard (auto-heals newly introduced opaque full-viewport wrappers after future Antigravity updates), and verified GitHub Releases hot-updates (`~3s` live refresh with no restart).
+- **Host Version Resilience & Verified Online Hot-Updates**: Built-in host version detection, SPA-aware adaptive DOM compatibility guard (auto-heals newly introduced opaque full-viewport wrappers after future Antigravity updates), and SHA-256 verified GitHub Releases hot-updates (`~3s` live refresh with no restart).
 
 ---
 
@@ -111,10 +111,7 @@ npm run install:plugin
 # Optional: install FFmpeg for FPS-cap transcoding & thumbnails
 winget install Gyan.FFmpeg
 ```
-- Add `--remote-debugging-port=0` to your Antigravity Desktop shortcut target:
-  ```text
-  "%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe" --remote-debugging-port=0
-  ```
+- On Windows, `npm run install:plugin` automatically checks and appends `--remote-debugging-port=0` to Desktop / Start Menu `Antigravity.lnk` shortcuts safely (opt out via `--no-patch-shortcuts`; never patches `app.asar` or restarts Antigravity). If added for the first time, it takes effect the next time you reopen Antigravity.
 - Open `customization://aether` in Antigravity Desktop and enable **Aether**.
 
 ### macOS (Apple Silicon / Intel)
@@ -170,9 +167,9 @@ antigravity --remote-debugging-port=0
 
 ## Current Limitations & Known Gaps
 
-Transparency matters — here are the known limitations in `v1.1.1`:
+Transparency matters — here are the known limitations in `v1.2.0`:
 
-1. **Light Mode Polish Still Evolving**: Dark Mode is currently the primary, most polished visual experience. Although Light Mode includes an adaptive pearl-frost readability veil, visual harmony over very dark or vibrant wallpapers can still be improved in future updates.
+1. **Light Mode Polish Still Evolving**: Dark Mode remains the primary, most polished experience. While `v1.2.0` fixed the Light Mode reading veil and strengthened text/card contrast, harmony over very dark or highly saturated animated wallpapers will continue to be refined.
 2. **Windows-First Native Bridges**: System audio loopback spectrum (WASAPI), Now Playing (GSMTC), and Z-Order window occlusion (Win32/DWM) are currently implemented only for Windows. macOS (CoreAudio / MediaRemote / CGWindowList) and Linux (PipeWire/PulseAudio / MPRIS) bridges are not yet implemented and fall back cleanly without breaking wallpaper playback.
 3. **Requires Loopback CDP Flag**: Because Aether strictly avoids patching `app.asar`, Antigravity Desktop must be launched with `--remote-debugging-port=0`.
 4. **Complex Scene Shaders & `.exe` Application Wallpapers**: A small number of heavily customized Steam Workshop Scene wallpapers may exceed browser WebGL capabilities (handled gracefully via the 4-tier fallback chain). Application-type (`.exe`) wallpapers are intentionally skipped for security.
